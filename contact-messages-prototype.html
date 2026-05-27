@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Contact Messages Prototype</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar { width: 220px; background: #0f172a; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-logo { padding: 20px 20px 16px; font-size: 18px; font-weight: 700; color: #3b82f6; letter-spacing: -0.3px; }
+  .sidebar-section { padding: 6px 12px 2px; font-size: 10px; font-weight: 600; color: #334155; text-transform: uppercase; letter-spacing: .8px; margin-top: 8px; }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #94a3b8; cursor: pointer; transition: all .15s; text-decoration: none; position: relative; }
+  .nav-item:hover { background: #1e293b; color: #e2e8f0; }
+  .nav-item.active { background: #1e40af; color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 20px; min-width: 18px; text-align: center; }
+  .sidebar-bottom { padding: 12px; border-top: 1px solid #1e293b; }
+  .signout { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #64748b; cursor: pointer; transition: all .15s; }
+  .signout:hover { background: #1e293b; color: #ef4444; }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-size: 15px; font-weight: 600; color: #1e293b; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .avatar { width: 30px; height: 30px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+
+  .content { padding: 24px 28px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Stat cards ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat-card { background: #fff; border-radius: 12px; padding: 16px 18px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 14px; }
+  .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon-blue { background: #dbeafe; color: #2563eb; }
+  .icon-red  { background: #fee2e2; color: #dc2626; }
+  .icon-amber { background: #fef3c7; color: #d97706; }
+  .icon-green { background: #dcfce7; color: #16a34a; }
+  .icon-slate { background: #f1f5f9; color: #475569; }
+  .stat-label { font-size: 12px; color: #64748b; margin-bottom: 3px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1; }
+
+  /* ── Toolbar ── */
+  .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 280px; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; width: 15px; height: 15px; }
+  .search-input { width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; background: #fff; outline: none; color: #1e293b; }
+  .search-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #dbeafe; }
+  .filter-select { padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; background: #fff; color: #1e293b; outline: none; cursor: pointer; }
+  .filter-select:focus { border-color: #3b82f6; }
+
+  /* ── Status tabs ── */
+  .tab-bar { display: flex; gap: 2px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 3px; width: fit-content; }
+  .tab { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tab:hover { color: #1e293b; }
+  .tab.active { background: #fff; color: #1e293b; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .tab-count { font-size: 11px; background: #e2e8f0; color: #64748b; padding: 1px 6px; border-radius: 20px; font-weight: 700; }
+  .tab.active .tab-count { background: #dbeafe; color: #2563eb; }
+  .tab[data-status="new"] .tab-count { background: #fee2e2; color: #dc2626; }
+
+  /* ── Table card ── */
+  .table-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 11px 16px; text-align: left; font-size: 11.5px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .5px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .1s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.unread td:first-child { border-left: 3px solid #3b82f6; }
+  tbody tr.unread .msg-name { font-weight: 700; }
+  td { padding: 13px 16px; font-size: 13.5px; color: #1e293b; vertical-align: middle; }
+  .msg-name { font-weight: 500; }
+  .msg-email { font-size: 12px; color: #64748b; margin-top: 1px; }
+  .msg-subject { font-weight: 500; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg-preview { font-size: 12px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; margin-top: 1px; }
+  .msg-date { font-size: 12px; color: #64748b; white-space: nowrap; }
+
+  /* ── Status badges ── */
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .badge-new     { background: #fee2e2; color: #dc2626; }
+  .badge-new::before { background: #dc2626; }
+  .badge-read    { background: #f1f5f9; color: #475569; }
+  .badge-read::before { background: #94a3b8; }
+  .badge-replied { background: #dbeafe; color: #1d4ed8; }
+  .badge-replied::before { background: #3b82f6; }
+  .badge-closed  { background: #dcfce7; color: #15803d; }
+  .badge-closed::before { background: #16a34a; }
+
+  /* ── Empty state ── */
+  .empty-state { padding: 60px 20px; text-align: center; }
+  .empty-state svg { width: 40px; height: 40px; color: #cbd5e1; margin: 0 auto 12px; }
+  .empty-state p { font-size: 14px; color: #94a3b8; }
+
+  /* ── Table footer ── */
+  .table-footer { padding: 12px 16px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+  .table-footer-info { font-size: 12.5px; color: #64748b; }
+  .pagination { display: flex; gap: 4px; }
+  .page-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; font-size: 13px; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .page-btn:hover { border-color: #3b82f6; color: #3b82f6; }
+  .page-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+  /* ── Detail Drawer ── */
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 480px; background: #fff; z-index: 50; transform: translateX(100%); transition: transform .25s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; box-shadow: -8px 0 32px rgba(0,0,0,.12); }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header { padding: 18px 22px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+  .drawer-title { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+  .drawer-close { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: all .15s; flex-shrink: 0; }
+  .drawer-close:hover { background: #f1f5f9; color: #1e293b; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .drawer-footer { padding: 16px 22px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  /* Drawer sections */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .info-field { display: flex; flex-direction: column; gap: 3px; }
+  .info-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; }
+  .info-value { font-size: 13.5px; color: #1e293b; font-weight: 500; }
+  .info-value a { color: #2563eb; text-decoration: none; }
+  .info-value a:hover { text-decoration: underline; }
+  .info-full { grid-column: 1 / -1; }
+
+  .message-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; font-size: 13.5px; color: #334155; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+
+  .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .status-label { font-size: 13px; font-weight: 600; color: #374151; }
+  .status-select { padding: 8px 32px 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #1e293b; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center; -webkit-appearance: none; outline: none; cursor: pointer; }
+  .status-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #dbeafe; }
+
+  .btn-reply { display: inline-flex; align-items: center; gap: 7px; background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; text-decoration: none; flex: 1; justify-content: center; }
+  .btn-reply:hover { background: #1d4ed8; }
+  .btn-delete { display: inline-flex; align-items: center; gap: 7px; background: #fff; color: #dc2626; border: 1px solid #fecaca; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .btn-delete:hover { background: #fef2f2; border-color: #fca5a5; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #1e293b; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 100; opacity: 0; transform: translateY(10px); transition: all .25s; pointer-events: none; display: flex; align-items: center; gap: 8px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-success { background: #166534; }
+  .toast-error { background: #991b1b; }
+
+  /* Delete confirm */
+  .confirm-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 60; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box { background: #fff; border-radius: 14px; padding: 24px; width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .confirm-icon { width: 44px; height: 44px; border-radius: 50%; background: #fee2e2; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; color: #dc2626; }
+  .confirm-title { font-size: 15px; font-weight: 700; text-align: center; color: #0f172a; margin-bottom: 6px; }
+  .confirm-desc { font-size: 13px; color: #64748b; text-align: center; line-height: 1.5; margin-bottom: 20px; }
+  .confirm-btns { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; transition: all .15s; }
+  .btn-cancel:hover { background: #f8fafc; }
+  .btn-confirm-del { flex: 1; padding: 9px; border-radius: 8px; border: none; background: #dc2626; font-size: 13px; font-weight: 600; color: #fff; cursor: pointer; transition: background .15s; }
+  .btn-confirm-del:hover { background: #b91c1c; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">MentoPass</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Organizers
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      Registrations
+    </a>
+    <a class="nav-item active" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Contact Messages
+      <span class="nav-badge" id="sidebarBadge">5</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Payouts
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Site Settings
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="signout">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Contact Messages</span>
+    <div class="topbar-right">
+      <span>Admin</span>
+      <div class="avatar">A</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Total Messages</div>
+          <div class="stat-value" id="statTotal">12</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-red">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">New / Unread</div>
+          <div class="stat-value" id="statNew">5</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-amber">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Replied</div>
+          <div class="stat-value" id="statReplied">4</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">Closed</div>
+          <div class="stat-value" id="statClosed">3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" type="text" placeholder="Search name, email, subject…" id="searchInput" />
+      </div>
+      <select class="filter-select" id="sortSelect">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+
+    <!-- Status tabs -->
+    <div class="tab-bar" id="tabBar">
+      <div class="tab active" data-status="all">All <span class="tab-count" id="tc-all">12</span></div>
+      <div class="tab" data-status="new">New <span class="tab-count" id="tc-new">5</span></div>
+      <div class="tab" data-status="read">Read <span class="tab-count" id="tc-read">0</span></div>
+      <div class="tab" data-status="replied">Replied <span class="tab-count" id="tc-replied">4</span></div>
+      <div class="tab" data-status="closed">Closed <span class="tab-count" id="tc-closed">3</span></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sender</th>
+              <th>Subject</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Received</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <p>No messages found.</p>
+        </div>
+      </div>
+      <div class="table-footer">
+        <span class="table-footer-info" id="footerInfo">Showing 12 messages</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Detail Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-title" id="drawerSubject">—</div>
+      <div style="margin-top:4px;" id="drawerBadge"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="info-grid" id="drawerInfo"></div>
+    <div>
+      <div style="font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Message</div>
+      <div class="message-box" id="drawerMessage"></div>
+    </div>
+    <div class="status-row">
+      <span class="status-label">Change Status</span>
+      <select class="status-select" id="drawerStatusSelect" onchange="changeStatus(this.value)">
+        <option value="new">New</option>
+        <option value="read">Read</option>
+        <option value="replied">Replied</option>
+        <option value="closed">Closed</option>
+      </select>
+    </div>
+  </div>
+  <div class="drawer-footer">
+    <a class="btn-reply" id="drawerReplyBtn" href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+      Reply via Email
+    </a>
+    <button class="btn-delete" onclick="confirmDelete()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Delete
+    </button>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </div>
+    <div class="confirm-title">Delete this message?</div>
+    <div class="confirm-desc">This action cannot be undone. The message will be permanently removed.</div>
+    <div class="confirm-btns">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" onclick="deleteMessage()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Sample data ──
+let messages = [
+  { id:1,  name:'Farhan Rahman',    email:'farhan@gmail.com',    phone:'01712-345678', subject:'Partnership Inquiry',          message:'Hello, I run a tech community in Dhaka and I am very interested in partnering with MentoPass to host our upcoming developer conference. Could we discuss the revenue share model and event listing process? Looking forward to hearing from you.', status:'new',     date:'2026-05-26 09:14' },
+  { id:2,  name:'Sadia Islam',      email:'sadia@outlook.com',   phone:'',             subject:'Ticket Refund Request',        message:'I registered for the FutureTech Summit but something urgent came up and I cannot attend. I paid via bKash (transaction ID: TXN20265678). Please let me know the refund process and timeline.', status:'new',     date:'2026-05-26 08:47' },
+  { id:3,  name:'Minhaj Uddin',     email:'minhaj@yahoo.com',    phone:'01899-765432', subject:'Technical Issue with Payment', message:'I tried to complete my registration payment three times but kept getting an error after entering my Nagad number. The money was deducted once but I never received a confirmation email. Please help resolve this urgently.', status:'new',     date:'2026-05-25 22:31' },
+  { id:4,  name:'Tahmina Akter',    email:'tahmina@gmail.com',   phone:'01611-223344', subject:'How to become an Organizer?',  message:'I want to list events on MentoPass as an organizer. What are the requirements and verification process? Do you charge a commission on ticket sales?', status:'new',     date:'2026-05-25 17:05' },
+  { id:5,  name:'Rakib Hossain',    email:'rakib.h@gmail.com',   phone:'',             subject:'Event Not Showing in Search',  message:'I created and published my event two days ago but it is not appearing in the public events listing. The status shows "approved" in my dashboard. What could be the issue?', status:'new',     date:'2026-05-25 14:22' },
+  { id:6,  name:'Nusrat Jahan',     email:'nusrat@gmail.com',    phone:'01755-998877', subject:'Sponsorship Opportunity',      message:'Our company DigiPay Ltd is interested in sponsoring events on your platform. We would like to discuss banner placement, branding visibility, and sponsored event features. Please connect us with the right person.', status:'read',    date:'2026-05-24 11:30' },
+  { id:7,  name:'Arif Billah',      email:'arif.b@gmail.com',    phone:'01833-112233', subject:'Payout Delay',                 message:'It has been 9 days since my event ended and I still have not received my payout. The dashboard shows it as "processing". My bank account details are correct. Please update me on the status.', status:'replied', date:'2026-05-23 16:45' },
+  { id:8,  name:'Shamima Begum',    email:'shamima@hotmail.com', phone:'',             subject:'Duplicate Registration',       message:'I accidentally registered twice for the same event and was charged both times. Transaction IDs: TXN20261201 and TXN20261202. Please cancel the duplicate and refund the amount to my bKash account.', status:'replied', date:'2026-05-22 09:18' },
+  { id:9,  name:'Rezaul Karim',     email:'reza.k@gmail.com',    phone:'01977-554433', subject:'Certificate of Participation', message:'I attended the AI Workshop last month and was told participants would receive a digital certificate. It has been 3 weeks and I still have not received anything. My registration ID is REG-20260034.', status:'replied', date:'2026-05-21 14:00' },
+  { id:10, name:'Mehedi Hassan',    email:'mehedi@gmail.com',    phone:'01622-778899', subject:'Event Date Change Request',    message:'As an organizer I need to change the date of my upcoming event from June 15 to June 22 due to venue unavailability. The event has 40 registered participants. How do I notify them and update the listing?', status:'replied', date:'2026-05-20 10:55' },
+  { id:11, name:'Fatema Khanam',    email:'fatema@gmail.com',    phone:'01511-334455', subject:'General Feedback',             message:'Just wanted to say the platform is very smooth and easy to use. Found my first event and registered without any issue. Keep up the good work. Maybe add a mobile app in the future?', status:'closed',  date:'2026-05-19 08:30' },
+  { id:12, name:'Zahirul Islam',    email:'zahir@gmail.com',     phone:'01744-667788', subject:'Wrong Venue Information',      message:'The venue listed for Event ID EVT-20261105 is incorrect. It shows Bashundhara City but the actual venue is BICC. This caused a lot of confusion for attendees. Please correct it and inform registered participants.', status:'closed',  date:'2026-05-18 13:20' },
+];
+
+let activeTab    = 'all';
+let searchQuery  = '';
+let activeMsg    = null;
+const PAGE_SIZE  = 10;
+let currentPage  = 1;
+
+// ── Computed filtered list ──
+function filtered() {
+  let list = messages.slice();
+  if (activeTab !== 'all') list = list.filter(m => m.status === activeTab);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(m =>
+      m.name.toLowerCase().includes(q) ||
+      m.email.toLowerCase().includes(q) ||
+      m.subject.toLowerCase().includes(q)
+    );
+  }
+  const sort = document.getElementById('sortSelect').value;
+  if (sort === 'oldest') list.reverse();
+  return list;
+}
+
+// ── Render table ──
+function render() {
+  updateStats();
+  updateTabCounts();
+  const list = filtered();
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page  = list.slice(start, start + PAGE_SIZE);
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+
+  if (page.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = page.map(m => `
+      <tr class="${m.status === 'new' ? 'unread' : ''}" onclick="openDrawer(${m.id})">
+        <td>
+          <div class="msg-name">${m.name}</div>
+          <div class="msg-email">${m.email}</div>
+        </td>
+        <td><div class="msg-subject">${m.subject}</div></td>
+        <td><div class="msg-preview">${m.message}</div></td>
+        <td>${badgeHtml(m.status)}</td>
+        <td class="msg-date">${formatDate(m.date)}</td>
+      </tr>
+    `).join('');
+  }
+
+  const total = list.length;
+  document.getElementById('footerInfo').textContent =
+    total === 0 ? 'No messages' :
+    `Showing ${start+1}–${Math.min(start+PAGE_SIZE, total)} of ${total} message${total !== 1 ? 's' : ''}`;
+  renderPagination(list.length);
+}
+
+function badgeHtml(status) {
+  const labels = { new:'New', read:'Read', replied:'Replied', closed:'Closed' };
+  return `<span class="badge badge-${status}">${labels[status]}</span>`;
+}
+
+function formatDate(d) {
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) + ' · ' +
+         dt.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+// ── Pagination ──
+function renderPagination(total) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const el = document.getElementById('pagination');
+  if (pages <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = Array.from({length: pages}, (_, i) =>
+    `<button class="page-btn ${i+1===currentPage?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`
+  ).join('');
+}
+
+function goPage(p) { currentPage = p; render(); }
+
+// ── Stats ──
+function updateStats() {
+  document.getElementById('statTotal').textContent   = messages.length;
+  document.getElementById('statNew').textContent     = messages.filter(m => m.status==='new').length;
+  document.getElementById('statReplied').textContent = messages.filter(m => m.status==='replied').length;
+  document.getElementById('statClosed').textContent  = messages.filter(m => m.status==='closed').length;
+
+  const newCount = messages.filter(m => m.status==='new').length;
+  const badge = document.getElementById('sidebarBadge');
+  badge.textContent = newCount;
+  badge.style.display = newCount > 0 ? '' : 'none';
+}
+
+function updateTabCounts() {
+  const counts = { all: messages.length, new:0, read:0, replied:0, closed:0 };
+  messages.forEach(m => { counts[m.status]++; });
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById(`tc-${k}`);
+    if (el) el.textContent = counts[k];
+  });
+}
+
+// ── Tabs ──
+document.getElementById('tabBar').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeTab = tab.dataset.status;
+  currentPage = 1;
+  render();
+});
+
+// ── Search ──
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  currentPage = 1;
+  render();
+});
+
+// ── Sort ──
+document.getElementById('sortSelect').addEventListener('change', () => { currentPage = 1; render(); });
+
+// ── Drawer ──
+function openDrawer(id) {
+  activeMsg = messages.find(m => m.id === id);
+  if (!activeMsg) return;
+
+  // Auto-mark as read
+  if (activeMsg.status === 'new') {
+    activeMsg.status = 'read';
+    render();
+  }
+
+  document.getElementById('drawerSubject').textContent  = activeMsg.subject;
+  document.getElementById('drawerBadge').innerHTML      = badgeHtml(activeMsg.status);
+  document.getElementById('drawerMessage').textContent  = activeMsg.message;
+  document.getElementById('drawerStatusSelect').value   = activeMsg.status;
+  document.getElementById('drawerReplyBtn').href        = `mailto:${activeMsg.email}?subject=Re: ${encodeURIComponent(activeMsg.subject)}`;
+
+  document.getElementById('drawerInfo').innerHTML = `
+    <div class="info-field">
+      <span class="info-label">Name</span>
+      <span class="info-value">${activeMsg.name}</span>
+    </div>
+    <div class="info-field">
+      <span class="info-label">Email</span>
+      <span class="info-value"><a href="mailto:${activeMsg.email}">${activeMsg.email}</a></span>
+    </div>
+    <div class="info-field">
+      <span class="info-label">Phone</span>
+      <span class="info-value">${activeMsg.phone || '—'}</span>
+    </div>
+    <div class="info-field">
+      <span class="info-label">Received</span>
+      <span class="info-value">${formatDate(activeMsg.date)}</span>
+    </div>
+  `;
+
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  render();
+}
+
+// ── Change status ──
+function changeStatus(val) {
+  if (!activeMsg) return;
+  const old = activeMsg.status;
+  activeMsg.status = val;
+  document.getElementById('drawerBadge').innerHTML = badgeHtml(val);
+  render();
+  showToast(`Status changed to "${val}"`, 'success');
+}
+
+// ── Delete ──
+function confirmDelete() {
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+function deleteMessage() {
+  messages = messages.filter(m => m.id !== activeMsg.id);
+  closeConfirm();
+  closeDrawer();
+  render();
+  showToast('Message deleted', 'success');
+}
+
+// ── Toast ──
+function showToast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast toast-${type} show`;
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── Keyboard shortcut ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeConfirm(); closeDrawer(); }
+});
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>

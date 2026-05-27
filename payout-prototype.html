@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Organizer Payouts — Prototype</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { width: 220px; background: #0f172a; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-logo { padding: 20px 20px 16px; font-size: 18px; font-weight: 700; color: #3b82f6; }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #94a3b8; cursor: pointer; text-decoration: none; transition: all .15s; }
+  .nav-item:hover { background: #1e293b; color: #e2e8f0; }
+  .nav-item.active { background: #1e40af; color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-bottom { padding: 12px; border-top: 1px solid #1e293b; }
+  .signout { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #64748b; cursor: pointer; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-org { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .avatar { width: 30px; height: 30px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+
+  .content { padding: 28px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Page header */
+  .page-header h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .page-header p { font-size: 13px; color: #64748b; margin-top: 3px; }
+
+  /* Summary cards */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sum-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px 20px; }
+  .sum-card .icon-wrap { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .icon-red   { background: #fef2f2; color: #dc2626; }
+  .icon-amber { background: #fffbeb; color: #d97706; }
+  .icon-green { background: #f0fdf4; color: #16a34a; }
+  .sum-card .label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+  .sum-card .value { font-size: 24px; font-weight: 700; color: #0f172a; line-height: 1; }
+  .sum-card .sub   { font-size: 11.5px; color: #94a3b8; margin-top: 5px; }
+
+  /* Section card */
+  .section-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .section-head { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; }
+  .section-head h2 { font-size: 14px; font-weight: 600; color: #0f172a; }
+  .section-head p  { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+
+  /* Event payout rows */
+  .payout-row { padding: 16px 20px; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; gap: 16px; }
+  .payout-row:last-child { border-bottom: none; }
+  .payout-info { flex: 1; min-width: 0; }
+  .payout-info .title { font-size: 13.5px; font-weight: 600; color: #1e293b; }
+  .payout-info .meta  { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .payout-amount { text-align: right; min-width: 90px; }
+  .payout-amount .amt  { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .payout-amount .rate { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .badge-red    { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .badge-amber  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .badge-green  { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .badge-blue   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .btn-pay { background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: background .15s; white-space: nowrap; }
+  .btn-pay:hover { background: #1d4ed8; }
+  .btn-view { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .15s; }
+  .btn-view:hover { background: #f1f5f9; }
+
+  /* History rows */
+  .history-row { padding: 14px 20px; border-bottom: 1px solid #f8fafc; display: flex; align-items: center; gap: 14px; }
+  .history-row:last-child { border-bottom: none; }
+  .history-info { flex: 1; min-width: 0; }
+  .history-info .title { font-size: 13px; font-weight: 500; color: #1e293b; }
+  .history-info .meta  { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .history-amt { font-size: 14px; font-weight: 700; color: #0f172a; min-width: 80px; text-align: right; }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: #fff; border-radius: 14px; width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+  .modal-header { padding: 20px 22px 16px; border-bottom: 1px solid #f1f5f9; }
+  .modal-header h3 { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .modal-header p  { font-size: 12.5px; color: #64748b; margin-top: 3px; }
+  .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .amount-box { background: #f8fafc; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #e2e8f0; }
+  .amount-box .alabel { font-size: 12px; color: #64748b; }
+  .amount-box .avalue { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .amount-box .asub   { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 500; color: #374151; }
+  label span { color: #94a3b8; font-weight: 400; }
+  input, select, textarea { border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-family: inherit; color: #1e293b; outline: none; transition: border .15s, box-shadow .15s; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #dbeafe; }
+  .upload-box { border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: all .15s; background: #f8fafc; }
+  .upload-box:hover { border-color: #3b82f6; background: #eff6ff; }
+  .upload-box p { font-size: 12.5px; color: #64748b; margin-top: 6px; }
+  .upload-box .up-icon { color: #94a3b8; }
+  .upload-box input[type=file] { display: none; }
+  .upload-box.has-file { border-color: #86efac; background: #f0fdf4; }
+  .upload-box.has-file p { color: #16a34a; font-weight: 500; }
+  .modal-footer { padding: 14px 22px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 8px; }
+  .btn-cancel { background: #fff; color: #64748b; border: 1px solid #e2e8f0; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-cancel:hover { background: #f8fafc; }
+  .btn-submit { background: #2563eb; color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-submit:hover { background: #1d4ed8; }
+
+  /* Submitted state modal */
+  .submitted-view { padding: 28px 22px; text-align: center; }
+  .submitted-view .check-circle { width: 52px; height: 52px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .submitted-view h3 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .submitted-view p  { font-size: 13px; color: #64748b; line-height: 1.5; }
+  .txn-detail { background: #f8fafc; border-radius: 9px; padding: 14px 16px; margin: 16px 0; text-align: left; border: 1px solid #e2e8f0; }
+  .txn-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; }
+  .txn-row .k { color: #64748b; }
+  .txn-row .v { font-weight: 600; color: #1e293b; }
+
+  svg { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">MentoPass</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      My Events
+    </a>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Payouts
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Profile
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="signout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Organizer Panel</span>
+    <div class="topbar-org">
+      <div class="avatar">A</div>
+      Apex DMIT
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Header -->
+    <div class="page-header">
+      <h1>Payouts</h1>
+      <p>Commission owed to MentoPass per event — submit proof of payment after transferring</p>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="icon-wrap icon-red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="label">Unpaid Commission</div>
+        <div class="value">৳285</div>
+        <div class="sub">2 events outstanding</div>
+      </div>
+      <div class="sum-card">
+        <div class="icon-wrap icon-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="label">Awaiting Review</div>
+        <div class="value">৳190</div>
+        <div class="sub">1 submission under review</div>
+      </div>
+      <div class="sum-card">
+        <div class="icon-wrap icon-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="label">Total Paid</div>
+        <div class="value">৳350</div>
+        <div class="sub">settled & verified</div>
+      </div>
+    </div>
+
+    <!-- Outstanding -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Outstanding Commission</h2>
+        <p>Events with approved registrations where commission has not been paid yet</p>
+      </div>
+      <div id="outstanding-list">
+        <div class="payout-row" id="row-futuretechsummit">
+          <div class="payout-info">
+            <div class="title">FutureTech Summit 2026</div>
+            <div class="meta">24 approved registrations · ৳5 per registration · Fixed</div>
+          </div>
+          <div class="payout-amount">
+            <div class="amt">৳120</div>
+            <div class="rate">24 × ৳5</div>
+          </div>
+          <span class="badge badge-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Unpaid
+          </span>
+          <button class="btn-pay" onclick="openModal('FutureTech Summit 2026', 120, 'row-futuretechsummit')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Pay Now
+          </button>
+        </div>
+        <div class="payout-row" id="row-coachingweek">
+          <div class="payout-info">
+            <div class="title">Coaching Week</div>
+            <div class="meta">33 approved registrations · ৳5 per registration · Fixed</div>
+          </div>
+          <div class="payout-amount">
+            <div class="amt">৳165</div>
+            <div class="rate">33 × ৳5</div>
+          </div>
+          <span class="badge badge-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Unpaid
+          </span>
+          <button class="btn-pay" onclick="openModal('Coaching Week', 165, 'row-coachingweek')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Pay Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Under Review -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Under Review</h2>
+        <p>Submitted payments awaiting verification by MentoPass admin</p>
+      </div>
+      <div class="payout-row">
+        <div class="payout-info">
+          <div class="title">ICCB International Trade Fair 2026</div>
+          <div class="meta">38 approved · Submitted via bKash · TXN: BK2026051900234 · 19 May 2026</div>
+        </div>
+        <div class="payout-amount">
+          <div class="amt">৳190</div>
+          <div class="rate">38 × ৳5</div>
+        </div>
+        <span class="badge badge-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Under Review
+        </span>
+        <button class="btn-view">View Submission</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Payment History</h2>
+        <p>Verified and settled commissions</p>
+      </div>
+      <div class="history-row">
+        <div class="history-info">
+          <div class="title">National Dev Conference 2025</div>
+          <div class="meta">bKash · TXN: BK202503140081 · Verified 15 Mar 2025</div>
+        </div>
+        <span class="badge badge-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>
+          Paid
+        </span>
+        <div class="history-amt">৳200</div>
+      </div>
+      <div class="history-row">
+        <div class="history-info">
+          <div class="title">Agile Bootcamp 2025</div>
+          <div class="meta">Nagad · TXN: NG20251102118 · Verified 3 Nov 2025</div>
+        </div>
+        <span class="badge badge-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>
+          Paid
+        </span>
+        <div class="history-amt">৳150</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Pay Now Modal -->
+<div class="overlay" id="pay-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Submit Commission Payment</h3>
+      <p id="modal-event-name">FutureTech Summit 2026</p>
+    </div>
+    <div class="modal-body">
+
+      <!-- Amount due -->
+      <div class="amount-box">
+        <div>
+          <div class="alabel">Commission Due</div>
+          <div class="avalue" id="modal-amount">৳120</div>
+          <div class="asub" id="modal-calc">24 registrations × ৳5 fixed</div>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" style="width:32px;height:32px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+
+      <!-- Payment method + transaction -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Payment Method <span>*</span></label>
+          <select id="pay-method">
+            <option value="">Select method…</option>
+            <option>bKash</option>
+            <option>Nagad</option>
+            <option>Rocket</option>
+            <option>Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction Number <span>*</span></label>
+          <input type="text" id="pay-txn" placeholder="e.g. BK20260523001" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount Paid (৳) <span>*</span></label>
+          <input type="number" id="pay-amount" placeholder="e.g. 120" />
+        </div>
+        <div class="form-group">
+          <label>Payment Date <span>*</span></label>
+          <input type="date" id="pay-date" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Sender Number <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+        <input type="text" placeholder="e.g. 01712345678" />
+      </div>
+
+      <!-- Screenshot upload -->
+      <div class="form-group">
+        <label>Payment Screenshot <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+        <div class="upload-box" id="upload-box" onclick="document.getElementById('file-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px" class="up-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p id="upload-label">Click to upload screenshot</p>
+          <input type="file" id="file-input" accept="image/*,application/pdf" onchange="handleFile(this)" />
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitPayment()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRow = null
+
+function openModal(eventName, amount, rowId) {
+  currentRow = rowId
+  document.getElementById('modal-event-name').textContent = eventName
+  document.getElementById('modal-amount').textContent = '৳' + amount
+  document.getElementById('modal-calc').textContent = (amount / 5) + ' registrations × ৳5 fixed'
+  document.getElementById('pay-amount').value = amount
+  document.getElementById('pay-date').value = new Date().toISOString().slice(0, 10)
+  document.getElementById('pay-method').value = ''
+  document.getElementById('pay-txn').value = ''
+  document.getElementById('upload-label').textContent = 'Click to upload screenshot'
+  document.getElementById('upload-box').classList.remove('has-file')
+  document.getElementById('pay-modal').classList.add('open')
+}
+
+function closeModal() {
+  document.getElementById('pay-modal').classList.remove('open')
+  currentRow = null
+}
+
+function handleFile(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('upload-label').textContent = '✓ ' + input.files[0].name
+    document.getElementById('upload-box').classList.add('has-file')
+  }
+}
+
+function submitPayment() {
+  const method = document.getElementById('pay-method').value
+  const txn    = document.getElementById('pay-txn').value.trim()
+  const amt    = document.getElementById('pay-amount').value
+  const date   = document.getElementById('pay-date').value
+  if (!method || !txn || !amt || !date) {
+    alert('Please fill in all required fields.')
+    return
+  }
+
+  // Update the row to "Under Review"
+  if (currentRow) {
+    const row = document.getElementById(currentRow)
+    if (row) {
+      const badge = row.querySelector('.badge')
+      badge.className = 'badge badge-amber'
+      badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Under Review`
+      const btn = row.querySelector('.btn-pay')
+      btn.outerHTML = `<button class="btn-view">View Submission</button>`
+    }
+  }
+
+  closeModal()
+}
+
+document.getElementById('pay-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal()
+})
+</script>
+</body>
+</html>

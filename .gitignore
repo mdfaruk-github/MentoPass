@@ -1,0 +1,16 @@
+# Frontend
+mentopass-frontend/.next/
+mentopass-frontend/node_modules/
+mentopass-frontend/.env.local
+mentopass-frontend/.env.*.local
+
+# Backend
+mentopass-backend/vendor/
+mentopass-backend/.env
+mentopass-backend/storage/logs/*.log
+mentopass-backend/storage/app/public/images/
+mentopass-backend/bootstrap/cache/*.php
+
+# OS
+.DS_Store
+Thumbs.db

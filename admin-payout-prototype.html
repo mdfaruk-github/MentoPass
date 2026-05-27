@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Payout Approvals</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { width: 220px; background: #0f172a; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-logo { padding: 20px 20px 16px; font-size: 18px; font-weight: 700; color: #3b82f6; }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #94a3b8; cursor: pointer; text-decoration: none; transition: all .15s; }
+  .nav-item:hover { background: #1e293b; color: #e2e8f0; }
+  .nav-item.active { background: #1e40af; color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-admin { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .avatar { width: 30px; height: 30px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #92400e; }
+
+  .content { padding: 28px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Page header */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; }
+  .page-header h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .page-header p { font-size: 13px; color: #64748b; margin-top: 3px; }
+
+  /* Stat cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px 18px; }
+  .stat-card .icon-wrap { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .icon-amber  { background: #fffbeb; color: #d97706; }
+  .icon-green  { background: #f0fdf4; color: #16a34a; }
+  .icon-red    { background: #fef2f2; color: #dc2626; }
+  .icon-blue   { background: #eff6ff; color: #2563eb; }
+  .stat-card .s-label { font-size: 11.5px; color: #64748b; margin-bottom: 3px; }
+  .stat-card .s-value { font-size: 22px; font-weight: 700; color: #0f172a; line-height: 1; }
+  .stat-card .s-sub   { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+
+  /* Section label */
+  .section-label { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; }
+
+  /* Submission card */
+  .sub-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .sub-card.urgent { border-left: 3px solid #f59e0b; }
+
+  /* Card header */
+  .sub-head { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 12px; }
+  .org-avatar { width: 34px; height: 34px; border-radius: 8px; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1d4ed8; flex-shrink: 0; }
+  .sub-head-info { flex: 1; min-width: 0; }
+  .sub-head-info .org-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+  .sub-head-info .event-name { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .sub-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .sub-time { font-size: 11.5px; color: #94a3b8; }
+
+  /* Card body — two columns */
+  .sub-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .sub-col { padding: 16px 20px; }
+  .sub-col + .sub-col { border-left: 1px solid #f1f5f9; }
+  .col-title { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+
+  /* Detail rows */
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; }
+  .detail-row .dk { color: #64748b; }
+  .detail-row .dv { font-weight: 600; color: #1e293b; }
+  .detail-row .dv.amount { font-size: 18px; color: #0f172a; }
+  .detail-row .dv.green  { color: #16a34a; }
+  .detail-row .dv.red    { color: #dc2626; }
+  .detail-row .dv.amber  { color: #d97706; }
+
+  /* Event balance mini */
+  .balance-box { background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px 14px; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 10px; }
+  .bal-cell .bl { font-size: 10.5px; color: #94a3b8; margin-bottom: 2px; }
+  .bal-cell .bv { font-size: 13px; font-weight: 700; color: #0f172a; }
+  .bal-cell .bv.red   { color: #dc2626; }
+  .bal-cell .bv.green { color: #16a34a; }
+  .bal-cell .bv.amber { color: #d97706; }
+
+  /* Screenshot */
+  .screenshot-thumb { width: 100%; height: 80px; background: #f1f5f9; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; margin-top: 10px; font-size: 12.5px; color: #2563eb; font-weight: 500; gap: 6px; }
+  .screenshot-thumb:hover { background: #eff6ff; border-color: #bfdbfe; }
+  .no-screenshot { width: 100%; height: 60px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; margin-top: 10px; }
+
+  /* Card footer — actions */
+  .sub-footer { padding: 12px 20px; background: #fafafa; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .footer-note { font-size: 12px; color: #94a3b8; flex: 1; }
+  .footer-actions { display: flex; gap: 8px; }
+  .btn-approve { background: #16a34a; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .15s; }
+  .btn-approve:hover { background: #15803d; }
+  .btn-reject { background: #fff; color: #dc2626; border: 1.5px solid #fca5a5; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .15s; }
+  .btn-reject:hover { background: #fef2f2; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .badge-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .badge-green { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .badge-red   { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .badge-gray  { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+  /* History table */
+  .history-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .history-card table { width: 100%; border-collapse: collapse; }
+  .history-card thead th { padding: 10px 16px; text-align: left; font-size: 11.5px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .4px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; }
+  .history-card tbody td { padding: 12px 16px; font-size: 13px; color: #1e293b; border-bottom: 1px solid #f8fafc; vertical-align: middle; }
+  .history-card tbody tr:last-child td { border-bottom: none; }
+  .history-card tbody tr:hover td { background: #fafafa; }
+  .td-org  { font-weight: 600; }
+  .td-sub  { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+  .td-amt  { font-weight: 700; }
+
+  /* Reject modal */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: #fff; border-radius: 14px; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+  .modal-head { padding: 18px 20px 14px; border-bottom: 1px solid #f1f5f9; }
+  .modal-head h3 { font-size: 14px; font-weight: 700; }
+  .modal-head p  { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .modal-body label { font-size: 12px; font-weight: 600; color: #374151; }
+  .modal-body textarea { border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-family: inherit; resize: none; outline: none; width: 100%; }
+  .modal-body textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #dbeafe; }
+  .char-count { font-size: 11px; color: #94a3b8; text-align: right; }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 8px; }
+  .btn-cancel { background: #fff; color: #64748b; border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-confirm-reject { background: #dc2626; color: #fff; border: none; padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-confirm-reject:hover { background: #b91c1c; }
+
+  .empty { text-align: center; padding: 40px; color: #94a3b8; font-size: 13px; }
+
+  /* Pagination */
+  .pagination { padding: 12px 16px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; background: #fafafa; }
+  .page-info { font-size: 12.5px; color: #64748b; }
+  .page-controls { display: flex; align-items: center; gap: 4px; }
+  .page-btn { width: 32px; height: 32px; border-radius: 7px; border: 1px solid #e2e8f0; background: #fff; font-size: 13px; font-weight: 500; color: #374151; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .page-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+  .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .page-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .page-arrow { width: 32px; height: 32px; border-radius: 7px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .page-arrow:hover:not(:disabled) { background: #f1f5f9; }
+  .page-arrow:disabled { opacity: .4; cursor: not-allowed; }
+
+  svg { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">MentoPass Admin</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Organizers
+    </a>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Payouts
+      <span class="nav-badge" id="sidebar-count">3</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Contacts
+    </a>
+  </nav>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Admin Panel</span>
+    <div class="topbar-admin"><div class="avatar">SA</div>Super Admin</div>
+  </div>
+
+  <div class="content">
+
+    <div class="page-header">
+      <div>
+        <h1>Payout Approvals</h1>
+        <p>Review and verify commission payment submissions from organizers</p>
+      </div>
+    </div>
+
+    <!-- Pending submissions -->
+    <div class="section-label">Pending Review (<span id="pending-count-label">3</span>)</div>
+    <div id="pending-list" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <!-- History -->
+    <div class="section-label">Recently Processed</div>
+    <div class="history-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Organizer / Event</th>
+            <th>Method & TXN</th>
+            <th>Submitted</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action By</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+      <div class="pagination">
+        <span class="page-info" id="page-info">Showing 1–5 of 12</span>
+        <div class="page-controls">
+          <button class="page-arrow" id="btn-prev" onclick="changePage(-1)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="page-numbers" style="display:flex;gap:4px"></div>
+          <button class="page-arrow" id="btn-next" onclick="changePage(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Reject modal -->
+<div class="overlay" id="reject-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Reject Payment Submission</h3>
+      <p id="reject-desc">Rejecting ৳0 from Organizer</p>
+    </div>
+    <div class="modal-body">
+      <label>Reason for rejection *</label>
+      <textarea id="reject-reason" rows="3" maxlength="300" placeholder="e.g. Transaction number not found, screenshot unclear, amount mismatch…"></textarea>
+      <div class="char-count"><span id="char-count">0</span>/300</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn-confirm-reject" onclick="confirmReject()">Confirm Reject</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const submissions = [
+  {
+    id: 's1',
+    org: 'Apex DMIT',
+    orgInitial: 'A',
+    orgColor: '#dbeafe',
+    orgColorText: '#1d4ed8',
+    event: 'FutureTech Summit 2026',
+    eventDate: '1 July 2026 · ICCB',
+    method: 'bKash',
+    txn: 'BK20260522044',
+    amount: 47,
+    date: '22 May 2026',
+    sender: '01711234567',
+    hasScreenshot: true,
+    submittedAgo: '2 hours ago',
+    eventBalance: { payable: 65, paid: 18, inReview: 47, due: 47 }
+  },
+  {
+    id: 's2',
+    org: 'TechBD Events',
+    orgInitial: 'T',
+    orgColor: '#dcfce7',
+    orgColorText: '#15803d',
+    event: 'National Robotics Expo 2026',
+    eventDate: '15 Aug 2026 · Bashundhara',
+    method: 'Nagad',
+    txn: 'NG20260522190',
+    amount: 150,
+    date: '22 May 2026',
+    sender: '01855221133',
+    hasScreenshot: true,
+    submittedAgo: '5 hours ago',
+    eventBalance: { payable: 300, paid: 0, inReview: 150, due: 300 }
+  },
+  {
+    id: 's3',
+    org: 'StartupBD',
+    orgInitial: 'S',
+    orgColor: '#fef3c7',
+    orgColorText: '#92400e',
+    event: 'Startup Pitch Night 2026',
+    eventDate: '30 Jun 2026 · Sheraton Dhaka',
+    method: 'Bank Transfer',
+    txn: 'BNK20260521009',
+    amount: 168,
+    date: '21 May 2026',
+    sender: null,
+    hasScreenshot: false,
+    submittedAgo: '1 day ago',
+    eventBalance: { payable: 168, paid: 0, inReview: 168, due: 168 }
+  },
+]
+
+// Seed history with realistic pre-existing records
+const resolved = [
+  { org:'Apex DMIT',    event:'FutureTech Summit 2026',       method:'bKash',         txn:'BK20260519001',  amount:18,  date:'19 May 2026', sender:'01711234567', action:'approved' },
+  { org:'TechBD Events',event:'AI Summit Dhaka 2026',         method:'Nagad',         txn:'NG20260515088',  amount:200, date:'15 May 2026', sender:'01855990011', action:'rejected' },
+  { org:'StartupBD',    event:"Founder's Summit 2026",        method:'Bank Transfer', txn:'BNK2026050044',  amount:350, date:'10 May 2026', sender:null,          action:'approved' },
+  { org:'DevFest BD',   event:'DevFest Dhaka 2026',           method:'bKash',         txn:'BK20260508221',  amount:125, date:'8 May 2026',  sender:'01799001122', action:'approved' },
+  { org:'Apex DMIT',    event:'Agile Bootcamp 2026',          method:'Rocket',        txn:'RK20260502044',  amount:75,  date:'2 May 2026',  sender:'01711234567', action:'approved' },
+  { org:'TechBD Events',event:'Cloud Conf 2026',              method:'Nagad',         txn:'NG20260428190',  amount:300, date:'28 Apr 2026', sender:'01855990011', action:'approved' },
+  { org:'StartupBD',    event:'Pitch Night April 2026',       method:'bKash',         txn:'BK20260422011',  amount:90,  date:'22 Apr 2026', sender:'01677334455', action:'rejected' },
+  { org:'DevFest BD',   event:'Open Source Day 2026',         method:'Bank Transfer', txn:'BNK2026041509',  amount:200, date:'15 Apr 2026', sender:null,          action:'approved' },
+  { org:'Apex DMIT',    event:'PM Workshop March 2026',       method:'bKash',         txn:'BK20260310088',  amount:40,  date:'10 Mar 2026', sender:'01711234567', action:'approved' },
+  { org:'TechBD Events',event:'UX Summit 2026',               method:'Nagad',         txn:'NG20260305177',  amount:160, date:'5 Mar 2026',  sender:'01855990011', action:'approved' },
+  { org:'StartupBD',    event:'Winter Startup Expo 2025',     method:'Bank Transfer', txn:'BNK2025122001',  amount:420, date:'20 Dec 2025', sender:null,          action:'approved' },
+  { org:'DevFest BD',   event:'Year End Tech Meetup 2025',    method:'bKash',         txn:'BK20251215009',  amount:55,  date:'15 Dec 2025', sender:'01799001122', action:'rejected' },
+]
+
+let rejectTarget = null
+const PAGE_SIZE = 5
+let currentPage = 1
+
+function updateStats() {
+  const count = submissions.length
+  const total = submissions.reduce((s, x) => s + x.amount, 0)
+  document.getElementById('pending-count-label').textContent = count
+  document.getElementById('sidebar-count').textContent = count
+  document.getElementById('sidebar-count').style.display = count === 0 ? 'none' : ''
+}
+
+function renderPending() {
+  const el = document.getElementById('pending-list')
+  if (submissions.length === 0) {
+    el.innerHTML = '<div class="empty">No pending submissions — all caught up.</div>'
+    return
+  }
+  el.innerHTML = submissions.map(s => `
+    <div class="sub-card urgent" id="card-${s.id}">
+
+      <!-- Head -->
+      <div class="sub-head">
+        <div class="org-avatar" style="background:${s.orgColor};color:${s.orgColorText}">${s.orgInitial}</div>
+        <div class="sub-head-info">
+          <div class="org-name">${s.org}</div>
+          <div class="event-name">${s.event} · ${s.eventDate}</div>
+        </div>
+        <div class="sub-head-right">
+          <span class="sub-time">${s.submittedAgo}</span>
+          <span class="badge badge-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:10px;height:10px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            In Review
+          </span>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="sub-body">
+
+        <!-- Left: payment proof -->
+        <div class="sub-col">
+          <div class="col-title">Payment Proof</div>
+          <div class="detail-row"><span class="dk">Amount</span><span class="dv amount">৳${s.amount}</span></div>
+          <div class="detail-row"><span class="dk">Method</span><span class="dv">${s.method}</span></div>
+          <div class="detail-row"><span class="dk">Transaction No.</span><span class="dv">${s.txn}</span></div>
+          ${s.sender ? `<div class="detail-row"><span class="dk">Sender Number</span><span class="dv">${s.sender}</span></div>` : ''}
+          <div class="detail-row"><span class="dk">Payment Date</span><span class="dv">${s.date}</span></div>
+          ${s.hasScreenshot
+            ? `<div class="screenshot-thumb" onclick="alert('Screenshot viewer coming soon')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                View Payment Screenshot
+              </div>`
+            : `<div class="no-screenshot">No screenshot uploaded</div>`}
+        </div>
+
+        <!-- Right: event balance -->
+        <div class="sub-col">
+          <div class="col-title">Event Commission Balance</div>
+          <div class="detail-row"><span class="dk">Total Payable</span><span class="dv">৳${s.eventBalance.payable}</span></div>
+          <div class="detail-row"><span class="dk">Already Paid</span><span class="dv green">৳${s.eventBalance.paid}</span></div>
+          <div class="detail-row"><span class="dk">This Submission</span><span class="dv amber">৳${s.amount}</span></div>
+          <div class="detail-row" style="border-top:1px solid #f1f5f9;padding-top:8px;margin-top:4px">
+            <span class="dk" style="font-weight:600">Remaining Due if Approved</span>
+            <span class="dv ${(s.eventBalance.due - s.amount) <= 0 ? 'green' : 'red'}">
+              ৳${Math.max(0, s.eventBalance.due - s.amount)}
+              ${(s.eventBalance.due - s.amount) <= 0 ? ' ✓ Fully Settled' : ''}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="sub-footer">
+        <span class="footer-note">Verify the transaction number and amount before approving.</span>
+        <div class="footer-actions">
+          <button class="btn-reject" onclick="openRejectModal('${s.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
+          <button class="btn-approve" onclick="approve('${s.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+            Approve Payment
+          </button>
+        </div>
+      </div>
+
+    </div>`).join('')
+}
+
+function renderHistory() {
+  const tbody   = document.getElementById('history-tbody')
+  const total   = resolved.length
+  const pages   = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  if (currentPage > pages) currentPage = pages
+  const start   = (currentPage - 1) * PAGE_SIZE
+  const slice   = resolved.slice(start, start + PAGE_SIZE)
+
+  tbody.innerHTML = slice.map(r => `
+    <tr>
+      <td><div class="td-org">${r.org}</div><div class="td-sub">${r.event}</div></td>
+      <td><div>${r.method} · ${r.txn}</div><div class="td-sub">${r.sender ? 'From: '+r.sender : '—'}</div></td>
+      <td>${r.date}</td>
+      <td class="td-amt">৳${r.amount}</td>
+      <td><span class="badge ${r.action === 'approved' ? 'badge-green' : 'badge-red'}">${r.action === 'approved' ? 'Approved' : 'Rejected'}</span></td>
+      <td><div class="td-sub">Super Admin · ${start === 0 && resolved.indexOf(r) < 3 ? 'Just now' : r.date}</div></td>
+    </tr>`).join('')
+
+  // Page info
+  const from = total === 0 ? 0 : start + 1
+  const to   = Math.min(start + PAGE_SIZE, total)
+  document.getElementById('page-info').textContent = `Showing ${from}–${to} of ${total}`
+
+  // Prev / Next
+  document.getElementById('btn-prev').disabled = currentPage === 1
+  document.getElementById('btn-next').disabled = currentPage === pages
+
+  // Page number buttons (show max 5)
+  const numEl = document.getElementById('page-numbers')
+  let nums = []
+  for (let i = 1; i <= pages; i++) nums.push(i)
+  // Window of 5 around current
+  let win = nums.filter(n => n >= currentPage - 2 && n <= currentPage + 2)
+  numEl.innerHTML = win.map(n =>
+    `<button class="page-btn ${n === currentPage ? 'active' : ''}" onclick="goPage(${n})">${n}</button>`
+  ).join('')
+}
+
+function goPage(n) {
+  currentPage = n
+  renderHistory()
+}
+
+function changePage(dir) {
+  const pages = Math.ceil(resolved.length / PAGE_SIZE)
+  currentPage = Math.max(1, Math.min(pages, currentPage + dir))
+  renderHistory()
+}
+
+function approve(id) {
+  const idx = submissions.findIndex(s => s.id === id)
+  if (idx === -1) return
+  const s = submissions.splice(idx, 1)[0]
+  resolved.unshift({ ...s, action: 'approved' })
+  currentPage = 1
+  renderPending()
+  renderHistory()
+  updateStats()
+}
+
+function openRejectModal(id) {
+  rejectTarget = id
+  const s = submissions.find(x => x.id === id)
+  document.getElementById('reject-desc').textContent = `Rejecting ৳${s.amount} from ${s.org} — ${s.event}`
+  document.getElementById('reject-reason').value = ''
+  document.getElementById('char-count').textContent = '0'
+  document.getElementById('reject-modal').classList.add('open')
+  setTimeout(() => document.getElementById('reject-reason').focus(), 50)
+}
+
+function closeRejectModal() {
+  document.getElementById('reject-modal').classList.remove('open')
+  rejectTarget = null
+}
+
+function confirmReject() {
+  const reason = document.getElementById('reject-reason').value.trim()
+  if (!reason) { alert('Please enter a reason for rejection.'); return }
+  const idx = submissions.findIndex(s => s.id === rejectTarget)
+  if (idx === -1) return
+  const s = submissions.splice(idx, 1)[0]
+  resolved.unshift({ ...s, action: 'rejected', reason })
+  currentPage = 1
+  closeRejectModal()
+  renderPending()
+  renderHistory()
+  updateStats()
+}
+
+document.getElementById('reject-reason').addEventListener('input', function() {
+  document.getElementById('char-count').textContent = this.value.length
+})
+document.getElementById('reject-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeRejectModal()
+})
+
+renderPending()
+renderHistory()
+updateStats()
+</script>
+</body>
+</html>

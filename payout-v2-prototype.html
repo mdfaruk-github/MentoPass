@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Organizer Payouts v2 — Prototype</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar { width: 220px; background: #0f172a; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-logo { padding: 20px 20px 16px; font-size: 18px; font-weight: 700; color: #3b82f6; }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #94a3b8; cursor: pointer; text-decoration: none; transition: all .15s; }
+  .nav-item:hover { background: #1e293b; color: #e2e8f0; }
+  .nav-item.active { background: #1e40af; color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-bottom { padding: 12px; border-top: 1px solid #1e293b; }
+  .signout { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #64748b; cursor: pointer; }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-org { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .avatar { width: 30px; height: 30px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+
+  .content { padding: 28px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  /* Page header */
+  .page-header h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .page-header p { font-size: 13px; color: #64748b; margin-top: 3px; }
+
+  /* Section label */
+  .section-label { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; margin-bottom: -8px; }
+
+  /* Event payout card */
+  .event-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .event-card.settled { border-color: #e2e8f0; opacity: .85; }
+
+  /* Card top */
+  .card-top { padding: 16px 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f1f5f9; }
+  .event-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .event-meta { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .card-status { display: flex; align-items: center; gap: 6px; }
+
+  /* Stats row */
+  .stats-row { padding: 16px 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; border-bottom: 1px solid #f1f5f9; }
+  .stat-cell { text-align: center; }
+  .stat-cell .s-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+  .stat-cell .s-value { font-size: 16px; font-weight: 700; color: #0f172a; }
+  .stat-cell .s-value.due-val { color: #dc2626; }
+  .stat-cell .s-value.due-zero { color: #16a34a; }
+  .stat-cell .s-value.review-val { color: #d97706; }
+  .stat-divider { width: 1px; background: #f1f5f9; }
+
+  /* Card actions */
+  .card-actions { padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; background: #fafafa; }
+  .btn-pay { background: #2563eb; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .15s; }
+  .btn-pay:hover { background: #1d4ed8; }
+  .btn-pay:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-toggle { background: none; border: none; font-size: 12.5px; color: #2563eb; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .btn-toggle:hover { text-decoration: underline; }
+
+  /* Payment history */
+  .history-section { border-top: 1px solid #f1f5f9; }
+  .history-header { padding: 10px 20px; font-size: 12px; font-weight: 600; color: #64748b; background: #f8fafc; }
+  .history-row { padding: 11px 20px; border-top: 1px solid #f8fafc; display: flex; align-items: center; gap: 12px; }
+  .h-info { flex: 1; }
+  .h-info .h-main { font-size: 13px; font-weight: 500; color: #1e293b; }
+  .h-info .h-sub  { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .h-amount { font-size: 14px; font-weight: 700; color: #0f172a; min-width: 60px; text-align: right; }
+
+  /* Badges */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .badge-red    { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .badge-amber  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .badge-green  { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .badge-blue   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .badge-gray   { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+  /* Empty settled */
+  .empty { text-align: center; padding: 32px; font-size: 13px; color: #94a3b8; }
+
+  /* ── Modal ── */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: #fff; border-radius: 14px; width: 460px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+  .modal-head { padding: 20px 22px 16px; border-bottom: 1px solid #f1f5f9; }
+  .modal-head h3 { font-size: 15px; font-weight: 700; }
+  .modal-head p  { font-size: 12.5px; color: #64748b; margin-top: 3px; }
+  .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .modal-foot { padding: 14px 22px; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Due summary in modal */
+  .due-box { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; background: #f8fafc; border-radius: 10px; padding: 14px 16px; border: 1px solid #e2e8f0; }
+  .due-cell .dl { font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+  .due-cell .dv { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .due-cell .dv.red { color: #dc2626; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: #374151; }
+  label span { color: #94a3b8; font-weight: 400; }
+  input, select { border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-family: inherit; color: #1e293b; outline: none; transition: border .15s, box-shadow .15s; width: 100%; }
+  input:focus, select:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #dbeafe; }
+  .hint { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+  .upload-box { border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; background: #f8fafc; transition: all .15s; }
+  .upload-box:hover { border-color: #3b82f6; background: #eff6ff; }
+  .upload-box p { font-size: 12px; color: #94a3b8; margin-top: 5px; }
+  .upload-box.has-file { border-color: #86efac; background: #f0fdf4; }
+  .upload-box.has-file p { color: #16a34a; font-weight: 500; }
+  .upload-box input[type=file] { display: none; }
+
+  .btn-cancel { background: #fff; color: #64748b; border: 1px solid #e2e8f0; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-cancel:hover { background: #f8fafc; }
+  .btn-submit { background: #2563eb; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-submit:hover { background: #1d4ed8; }
+
+  /* Admin test controls */
+  .admin-bar { background: #fef9c3; border: 1px solid #fde047; border-radius: 10px; padding: 12px 16px; font-size: 12.5px; color: #713f12; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .admin-bar strong { font-weight: 700; }
+  .btn-admin { background: #713f12; color: #fff; border: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+  .btn-admin:hover { background: #92400e; }
+  .btn-admin.reject { background: #dc2626; }
+  .btn-admin.reject:hover { background: #b91c1c; }
+
+  svg { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">MentoPass</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My Events
+    </a>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Payouts
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="signout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Organizer Panel</span>
+    <div class="topbar-org"><div class="avatar">A</div>Apex DMIT</div>
+  </div>
+
+  <div class="content">
+
+    <div class="page-header">
+      <h1>Payouts</h1>
+      <p>Commission settlement per event — pay any amount, anytime</p>
+    </div>
+
+    <!-- Admin simulation bar -->
+    <div class="admin-bar" id="admin-bar" style="display:none">
+      <strong>🧪 Admin Simulator</strong> — Pending submission for <span id="admin-event-name">—</span>:
+      <span id="admin-amount-label">৳0</span>
+      <button class="btn-admin" onclick="adminApprove()">✓ Approve Payment</button>
+      <button class="btn-admin reject" onclick="adminReject()">✗ Reject Payment</button>
+    </div>
+
+    <!-- Outstanding -->
+    <div class="section-label">Outstanding</div>
+    <div id="outstanding-section" style="display:flex;flex-direction:column;gap:14px"></div>
+
+    <!-- Settled -->
+    <div class="section-label" style="margin-top:8px">Settled</div>
+    <div id="settled-section" style="display:flex;flex-direction:column;gap:14px">
+      <!-- static settled example -->
+      <div class="event-card settled">
+        <div class="card-top">
+          <div>
+            <div class="event-name">National Dev Conference 2025</div>
+            <div class="event-meta">15 Mar 2025 · Bashundhara City</div>
+          </div>
+          <span class="badge badge-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>Fully Settled
+          </span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-cell"><div class="s-label">Registered</div><div class="s-value">40</div></div>
+          <div class="stat-cell"><div class="s-label">Payable</div><div class="s-value">৳200</div></div>
+          <div class="stat-cell"><div class="s-label">Paid</div><div class="s-value" style="color:#16a34a">৳200</div></div>
+          <div class="stat-cell"><div class="s-label">In Review</div><div class="s-value">৳0</div></div>
+          <div class="stat-cell"><div class="s-label">Due</div><div class="s-value due-zero">৳0</div></div>
+        </div>
+        <div class="history-section">
+          <div class="history-header">Payment History</div>
+          <div class="history-row">
+            <div class="h-info">
+              <div class="h-main">bKash · TXN: BK202503140081</div>
+              <div class="h-sub">15 Mar 2025 · Verified by admin</div>
+            </div>
+            <span class="badge badge-green">Paid</span>
+            <div class="h-amount">৳200</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Pay Now Modal -->
+<div class="overlay" id="pay-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Submit Commission Payment</h3>
+      <p id="m-event-name">Event Name</p>
+    </div>
+    <div class="modal-body">
+      <!-- Live summary -->
+      <div class="due-box">
+        <div class="due-cell"><div class="dl">Payable</div><div class="dv" id="m-payable">৳0</div></div>
+        <div class="due-cell"><div class="dl">Paid</div><div class="dv" id="m-paid">৳0</div></div>
+        <div class="due-cell"><div class="dl">In Review</div><div class="dv review-val" id="m-review">৳0</div></div>
+        <div class="due-cell"><div class="dl">Due</div><div class="dv red" id="m-due">৳0</div></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Payment Method *</label>
+          <select id="f-method">
+            <option value="">Select…</option>
+            <option>bKash</option>
+            <option>Nagad</option>
+            <option>Rocket</option>
+            <option>Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount (৳) *</label>
+          <input type="number" id="f-amount" placeholder="Enter amount" min="1" />
+          <span class="hint" id="f-amount-hint">Max due: ৳0</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Transaction Number *</label>
+          <input type="text" id="f-txn" placeholder="e.g. BK20260523001" />
+        </div>
+        <div class="form-group">
+          <label>Payment Date *</label>
+          <input type="date" id="f-date" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Sender Number <span>(optional)</span></label>
+        <input type="text" id="f-sender" placeholder="e.g. 01712345678" />
+      </div>
+
+      <div class="form-group">
+        <label>Payment Screenshot <span>(optional)</span></label>
+        <div class="upload-box" id="upload-box" onclick="document.getElementById('f-file').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="width:26px;height:26px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p id="upload-label">Click to upload</p>
+          <input type="file" id="f-file" accept="image/*,application/pdf" onchange="handleFile(this)" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitPayment()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────
+const events = [
+  {
+    id: 'futuretechsummit',
+    name: 'FutureTech Summit 2026',
+    meta: '1 July 2026 · ICCB, Dhaka',
+    registered: 13,
+    payable: 65,
+    paid: 18,
+    inReview: 0,
+    history: [
+      { method: 'bKash', txn: 'BK20260519001', amount: 18, date: '19 May 2026', status: 'paid', sender: '01711234567' }
+    ]
+  },
+  {
+    id: 'coachingweek',
+    name: 'Coaching Week',
+    meta: '1 July 2026 · ICCB, Dhaka',
+    registered: 33,
+    payable: 165,
+    paid: 0,
+    inReview: 0,
+    history: []
+  },
+]
+
+let currentEventId = null
+let pendingAdminItem = null // { eventId, amount, historyEntry }
+
+// ── Render ────────────────────────────────────────────────────
+function render() {
+  const outEl = document.getElementById('outstanding-section')
+  const setEl = document.getElementById('settled-section')
+
+  const outstanding = events.filter(e => due(e) > 0 || e.inReview > 0)
+  const settled     = events.filter(e => due(e) <= 0 && e.inReview === 0)
+
+  outEl.innerHTML = outstanding.length === 0
+    ? '<div class="empty">No outstanding commission — all events settled.</div>'
+    : outstanding.map(e => cardHTML(e, false)).join('')
+
+  // settled static example stays, prepend dynamic settled
+  const dynamicSettled = settled.map(ev => cardHTML(ev, true)).join('')
+  const staticSettled  = setEl.querySelector('.event-card.settled:last-child')?.outerHTML ?? ''
+  setEl.innerHTML = dynamicSettled + (settled.length === 0 ? '' : '') + `
+    <div class="event-card settled">
+      <div class="card-top">
+        <div>
+          <div class="event-name">National Dev Conference 2025</div>
+          <div class="event-meta">15 Mar 2025 · Bashundhara City</div>
+        </div>
+        <span class="badge badge-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>Fully Settled</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-cell"><div class="s-label">Registered</div><div class="s-value">40</div></div>
+        <div class="stat-cell"><div class="s-label">Payable</div><div class="s-value">৳200</div></div>
+        <div class="stat-cell"><div class="s-label">Paid</div><div class="s-value" style="color:#16a34a">৳200</div></div>
+        <div class="stat-cell"><div class="s-label">In Review</div><div class="s-value">৳0</div></div>
+        <div class="stat-cell"><div class="s-label">Due</div><div class="s-value due-zero">৳0</div></div>
+      </div>
+      <div class="history-section">
+        <div class="history-header">Payment History</div>
+        <div class="history-row">
+          <div class="h-info"><div class="h-main">bKash · TXN: BK202503140081</div><div class="h-sub">15 Mar 2025 · Verified by admin</div></div>
+          <span class="badge badge-green">Paid</span>
+          <div class="h-amount">৳200</div>
+        </div>
+      </div>
+    </div>`
+}
+
+function due(e) { return e.payable - e.paid }
+
+function cardHTML(e, isSettled) {
+  const d = due(e)
+  const dueClass = d <= 0 ? 'due-zero' : 'due-val'
+  const statusBadge = isSettled
+    ? `<span class="badge badge-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>Fully Settled</span>`
+    : e.inReview > 0
+      ? `<span class="badge badge-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>In Review</span>`
+      : `<span class="badge badge-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Outstanding</span>`
+
+  const historyRows = e.history.length === 0
+    ? '<div style="padding:12px 20px;font-size:12.5px;color:#94a3b8">No payments submitted yet.</div>'
+    : e.history.map(h => `
+      <div class="history-row">
+        <div class="h-info">
+          <div class="h-main">${h.method} · TXN: ${h.txn}${h.sender ? ' · From: '+h.sender : ''}</div>
+          <div class="h-sub">${h.date}${h.status === 'paid' ? ' · Verified by admin' : h.status === 'review' ? ' · Awaiting admin verification' : ' · Rejected by admin'}</div>
+        </div>
+        <span class="badge ${h.status === 'paid' ? 'badge-green' : h.status === 'review' ? 'badge-amber' : 'badge-red'}">
+          ${h.status === 'paid' ? 'Paid' : h.status === 'review' ? 'In Review' : 'Rejected'}
+        </span>
+        <div class="h-amount">৳${h.amount}</div>
+      </div>`).join('')
+
+  const payBtn = isSettled
+    ? `<button class="btn-pay" disabled>All Settled</button>`
+    : `<button class="btn-pay" onclick="openModal('${e.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Pay Now
+      </button>`
+
+  return `
+    <div class="event-card${isSettled ? ' settled' : ''}">
+      <div class="card-top">
+        <div>
+          <div class="event-name">${e.name}</div>
+          <div class="event-meta">${e.meta}</div>
+        </div>
+        ${statusBadge}
+      </div>
+      <div class="stats-row">
+        <div class="stat-cell"><div class="s-label">Registered</div><div class="s-value">${e.registered}</div></div>
+        <div class="stat-cell"><div class="s-label">Payable</div><div class="s-value">৳${e.payable}</div></div>
+        <div class="stat-cell"><div class="s-label">Paid</div><div class="s-value" style="color:#16a34a">৳${e.paid}</div></div>
+        <div class="stat-cell"><div class="s-label">In Review</div><div class="s-value review-val">৳${e.inReview}</div></div>
+        <div class="stat-cell"><div class="s-label">Due</div><div class="s-value ${dueClass}">৳${d}</div></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-toggle" onclick="toggleHistory('hist-${e.id}', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="6 9 12 15 18 9"/></svg>
+          Payment History (${e.history.length})
+        </button>
+        ${payBtn}
+      </div>
+      <div class="history-section" id="hist-${e.id}" style="display:none">
+        <div class="history-header">Payment History</div>
+        ${historyRows}
+      </div>
+    </div>`
+}
+
+function toggleHistory(id, btn) {
+  const el = document.getElementById(id)
+  const open = el.style.display !== 'none'
+  el.style.display = open ? 'none' : 'block'
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><polyline points="${open ? '6 9 12 15 18 9' : '18 15 12 9 6 15'}"/></svg> Payment History (${btn.textContent.match(/\d+/)[0]})`
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openModal(eventId) {
+  currentEventId = eventId
+  const e = events.find(x => x.id === eventId)
+  document.getElementById('m-event-name').textContent = e.name
+  document.getElementById('m-payable').textContent = '৳' + e.payable
+  document.getElementById('m-paid').textContent    = '৳' + e.paid
+  document.getElementById('m-review').textContent  = '৳' + e.inReview
+  document.getElementById('m-due').textContent     = '৳' + due(e)
+  document.getElementById('f-amount').value        = due(e)
+  document.getElementById('f-amount-hint').textContent = 'Due: ৳' + due(e) + ' (partial payment allowed)'
+  document.getElementById('f-method').value  = ''
+  document.getElementById('f-txn').value     = ''
+  document.getElementById('f-sender').value  = ''
+  document.getElementById('f-date').value    = new Date().toISOString().slice(0,10)
+  document.getElementById('upload-label').textContent = 'Click to upload screenshot'
+  document.getElementById('upload-box').classList.remove('has-file')
+  document.getElementById('pay-modal').classList.add('open')
+}
+
+function closeModal() {
+  document.getElementById('pay-modal').classList.remove('open')
+  currentEventId = null
+}
+
+function handleFile(input) {
+  if (input.files?.[0]) {
+    document.getElementById('upload-label').textContent = '✓ ' + input.files[0].name
+    document.getElementById('upload-box').classList.add('has-file')
+  }
+}
+
+function submitPayment() {
+  const method = document.getElementById('f-method').value
+  const amount = parseFloat(document.getElementById('f-amount').value)
+  const txn    = document.getElementById('f-txn').value.trim()
+  const date   = document.getElementById('f-date').value
+  const sender = document.getElementById('f-sender').value.trim()
+
+  if (!method || !txn || !amount || !date) { alert('Please fill all required fields.'); return }
+  if (amount <= 0) { alert('Amount must be greater than 0.'); return }
+
+  const e = events.find(x => x.id === currentEventId)
+  const entry = {
+    method, txn, amount,
+    date: new Date(date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }),
+    status: 'review',
+    sender
+  }
+  e.history.push(entry)
+  e.inReview += amount
+
+  pendingAdminItem = { eventId: currentEventId, amount, entry }
+  document.getElementById('admin-event-name').textContent = e.name
+  document.getElementById('admin-amount-label').textContent = '৳' + amount
+  document.getElementById('admin-bar').style.display = 'flex'
+
+  closeModal()
+  render()
+}
+
+// ── Admin simulator ───────────────────────────────────────────
+function adminApprove() {
+  if (!pendingAdminItem) return
+  const e = events.find(x => x.id === pendingAdminItem.eventId)
+  e.inReview  -= pendingAdminItem.amount
+  e.paid      += pendingAdminItem.amount
+  pendingAdminItem.entry.status = 'paid'
+  pendingAdminItem = null
+  document.getElementById('admin-bar').style.display = 'none'
+  render()
+}
+
+function adminReject() {
+  if (!pendingAdminItem) return
+  const e = events.find(x => x.id === pendingAdminItem.eventId)
+  e.inReview -= pendingAdminItem.amount
+  pendingAdminItem.entry.status = 'rejected'
+  pendingAdminItem = null
+  document.getElementById('admin-bar').style.display = 'none'
+  render()
+}
+
+document.getElementById('pay-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal()
+})
+
+render()
+</script>
+</body>
+</html>

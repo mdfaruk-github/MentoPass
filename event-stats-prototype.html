@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Event Stats — Admin Panel</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+  .sidebar { width: 220px; background: #0f172a; display: flex; flex-direction: column; flex-shrink: 0; }
+  .sidebar-logo { padding: 20px 20px 16px; font-size: 18px; font-weight: 700; color: #3b82f6; letter-spacing: -0.3px; }
+  .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #94a3b8; cursor: pointer; transition: all .15s; text-decoration: none; }
+  .nav-item:hover { background: #1e293b; color: #e2e8f0; }
+  .nav-item.active { background: #1e40af; color: #fff; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-bottom { padding: 12px; border-top: 1px solid #1e293b; }
+  .signout { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #64748b; cursor: pointer; transition: all .15s; }
+  .signout:hover { background: #1e293b; color: #ef4444; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .topbar-left a, .topbar-left span.link { color: #2563eb; text-decoration: none; font-weight: 500; cursor: pointer; }
+  .topbar-left a:hover, .topbar-left span.link:hover { text-decoration: underline; }
+  .topbar-sep { color: #cbd5e1; }
+  .topbar-current { font-weight: 600; color: #0f172a; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; }
+  .avatar { width: 30px; height: 30px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+
+  .content { padding: 28px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 22px; }
+
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .page-header-left h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+  .event-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .meta-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+  .page-header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-outline { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #374151; border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; text-decoration: none; }
+  .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-back { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #374151; border: 1px solid #e2e8f0; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; }
+  .btn-back:hover { background: #f8fafc; }
+
+  /* Section card */
+  .section-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .section-head { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+  .section-head h2 { font-size: 14px; font-weight: 600; color: #0f172a; }
+  .section-head a, .section-head span.link { font-size: 12.5px; color: #2563eb; text-decoration: none; font-weight: 500; cursor: pointer; }
+  .section-head a:hover, .section-head span.link:hover { text-decoration: underline; }
+
+  /* Tier table & reg table shared */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafafa; }
+  .tier-name { font-weight: 600; }
+  .tier-price { color: #64748b; font-size: 12px; margin-top: 2px; }
+
+  /* Progress bar */
+  .progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .progress-bar { flex: 1; height: 6px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: #2563eb; }
+  .progress-fill.full { background: #dc2626; }
+  .progress-fill.high { background: #f59e0b; }
+  .progress-pct { font-size: 11.5px; color: #64748b; white-space: nowrap; min-width: 36px; text-align: right; }
+
+  /* Commission */
+  .commission-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: #f1f5f9; }
+  .commission-cell { background: #fff; padding: 20px 24px; }
+  .commission-cell .c-label { font-size: 12px; color: #64748b; font-weight: 500; margin-bottom: 6px; }
+  .commission-cell .c-value { font-size: 22px; font-weight: 700; color: #0f172a; }
+  .commission-cell .c-sub { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+  .commission-cell .c-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 20px; margin-top: 6px; }
+
+  /* Registration overview grid */
+  .reg-status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #f1f5f9; }
+  .reg-status-cell { background: #fff; padding: 16px 20px; text-align: center; cursor: pointer; transition: background .12s; }
+  .reg-status-cell:hover { background: #f8fafc; }
+  .reg-status-cell.active-filter { background: #eff6ff; }
+  .reg-status-cell .rs-value { font-size: 24px; font-weight: 700; line-height: 1; }
+  .reg-status-cell .rs-label { font-size: 12px; color: #64748b; margin-top: 5px; font-weight: 500; }
+  .rs-total   { color: #0f172a; }
+  .rs-pending { color: #f59e0b; }
+  .rs-approved { color: #16a34a; }
+  .rs-rejected { color: #dc2626; }
+
+  /* Badges */
+  .badge { display: inline-flex; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
+  .badge-green  { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .badge-red    { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .badge-blue   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .badge-yellow { background: #fefce8; color: #a16207; border-color: #fde68a; }
+  .badge-gray   { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+  .badge-orange { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+
+  /* Registrations view filters */
+  .reg-filters { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #f1f5f9; background: #fafafa; flex-wrap: wrap; }
+  .filter-tabs { display: flex; gap: 2px; background: #f1f5f9; border-radius: 8px; padding: 3px; border: 1px solid #e2e8f0; }
+  .filter-tab { padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: #64748b; cursor: pointer; transition: all .12s; border: none; background: none; }
+  .filter-tab:hover { color: #1e293b; }
+  .filter-tab.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 600; }
+  .search-input { flex: 1; min-width: 180px; max-width: 260px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #1e293b; outline: none; background: #fff; }
+  .search-input:focus { border-color: #93c5fd; }
+
+  /* Action buttons in table */
+  .act-approve { background: #16a34a; color: #fff; border: none; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .12s; }
+  .act-approve:hover { background: #15803d; }
+  .act-reject { background: #fff; color: #dc2626; border: 1px solid #fecaca; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .12s; }
+  .act-reject:hover { background: #fef2f2; }
+  .act-done { padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: default; }
+
+  /* Reject modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: #fff; border-radius: 14px; padding: 24px; width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+  .modal h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+  .modal textarea { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 13px; resize: none; outline: none; font-family: inherit; color: #1e293b; }
+  .modal textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #dbeafe; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .btn-cancel { background: #fff; color: #64748b; border: 1px solid #e2e8f0; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-cancel:hover { background: #f8fafc; }
+  .btn-confirm-reject { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-confirm-reject:hover { background: #b91c1c; }
+
+  /* View toggle */
+  .view { display: none; flex-direction: column; gap: 22px; }
+  .view.active { display: flex; }
+
+  svg { display: inline-block; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">MentoPass</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      Events
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Organizers
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Registrations
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Payouts
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="signout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="#">Events</a>
+      <span class="topbar-sep">/</span>
+      <span class="link" onclick="showStats()" id="breadcrumb-stats">National Tech Summit 2026</span>
+      <span class="topbar-sep" id="breadcrumb-reg-sep" style="display:none">/</span>
+      <span class="topbar-current" id="breadcrumb-reg" style="display:none">Registrations</span>
+    </div>
+    <div class="topbar-right">
+      <div class="avatar">A</div>
+      Admin
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ STATS VIEW ═══ -->
+    <div class="view active" id="view-stats">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>National Tech Summit 2026</h1>
+          <div class="event-meta">
+            <span class="meta-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              15 Jun 2026
+            </span>
+            <span class="meta-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              BICC, Dhaka
+            </span>
+            <span class="meta-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              TechBD Foundation
+            </span>
+            <span class="badge badge-green">Live</span>
+          </div>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn-outline" onclick="exportCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button class="btn-outline" onclick="showRegistrations('all')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            View Registrations
+          </button>
+        </div>
+      </div>
+
+      <!-- Registration Overview -->
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Registration Overview</h2>
+          <span class="link" onclick="showRegistrations('all')">View all →</span>
+        </div>
+        <div class="reg-status-grid">
+          <div class="reg-status-cell" onclick="showRegistrations('all')">
+            <div class="rs-value rs-total">247</div>
+            <div class="rs-label">Total Registrations</div>
+          </div>
+          <div class="reg-status-cell" onclick="showRegistrations('pending')">
+            <div class="rs-value rs-pending">38</div>
+            <div class="rs-label">Pending</div>
+          </div>
+          <div class="reg-status-cell" onclick="showRegistrations('approved')">
+            <div class="rs-value rs-approved">194</div>
+            <div class="rs-label">Approved</div>
+          </div>
+          <div class="reg-status-cell" onclick="showRegistrations('rejected')">
+            <div class="rs-value rs-rejected">15</div>
+            <div class="rs-label">Rejected</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ticket Tiers -->
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Ticket Tiers — Capacity & Revenue</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tier</th><th>Price</th><th>Sold / Capacity</th><th>Fill Rate</th><th>Remaining</th><th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="tier-name">General</div><div class="tier-price">Manual payment</div></td>
+              <td>৳1,500</td><td>150 / 200</td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill high" style="width:75%"></div></div><span class="progress-pct">75%</span></div></td>
+              <td>50</td><td><strong>৳2,25,000</strong></td>
+            </tr>
+            <tr>
+              <td><div class="tier-name">Professional</div><div class="tier-price">Manual payment</div></td>
+              <td>৳3,000</td><td>44 / 50</td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill high" style="width:88%"></div></div><span class="progress-pct">88%</span></div></td>
+              <td>6</td><td><strong>৳1,32,000</strong></td>
+            </tr>
+            <tr>
+              <td><div class="tier-name">VIP</div><div class="tier-price">Manual payment</div></td>
+              <td>৳6,000</td><td>20 / 20</td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill full" style="width:100%"></div></div><span class="progress-pct">100%</span></div></td>
+              <td><span style="color:#dc2626;font-weight:600">Sold Out</span></td><td><strong>৳1,20,000</strong></td>
+            </tr>
+            <tr style="background:#f8fafc">
+              <td colspan="5" style="font-weight:600;font-size:13px;color:#374151;text-align:right;padding-right:16px">Total Event Revenue</td>
+              <td style="font-weight:700;font-size:15px;color:#0f172a">৳4,77,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Commission -->
+      <div class="section-card">
+        <div class="section-head">
+          <h2>Commission from Organizer</h2>
+          <span class="badge badge-blue" style="font-size:11.5px">10% rate applied</span>
+        </div>
+        <div class="commission-grid">
+          <div class="commission-cell">
+            <div class="c-label">Total Event Revenue</div>
+            <div class="c-value">৳4,77,000</div>
+            <div class="c-sub">Approved registrations only</div>
+          </div>
+          <div class="commission-cell">
+            <div class="c-label">Total Commission Due to Admin</div>
+            <div class="c-value">৳47,700</div>
+            <div class="c-sub">10% of total revenue</div>
+          </div>
+          <div class="commission-cell">
+            <div class="c-label">Commission Received by Admin</div>
+            <div class="c-value" style="color:#16a34a">৳30,000</div>
+            <div class="c-badge badge-green">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Settled partially
+            </div>
+          </div>
+          <div class="commission-cell" style="background:#fffbeb">
+            <div class="c-label" style="color:#92400e">Commission Still Owed</div>
+            <div class="c-value" style="color:#b45309">৳17,700</div>
+            <div class="c-badge badge-yellow">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Pending collection
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /view-stats -->
+
+
+    <!-- ═══ REGISTRATIONS VIEW ═══ -->
+    <div class="view" id="view-registrations">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Registrations</h1>
+          <p style="font-size:13px;color:#64748b;margin-top:3px">National Tech Summit 2026 — 247 total</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn-back" onclick="showStats()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to Stats
+          </button>
+          <button class="btn-outline" onclick="exportCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="section-card">
+
+        <!-- Filters -->
+        <div class="reg-filters">
+          <div class="filter-tabs" id="filter-tabs">
+            <button class="filter-tab active" data-filter="all"      onclick="filterRegs(this)">All <span style="color:#94a3b8;font-weight:400">(247)</span></button>
+            <button class="filter-tab"        data-filter="pending"  onclick="filterRegs(this)">Pending <span style="color:#94a3b8;font-weight:400">(38)</span></button>
+            <button class="filter-tab"        data-filter="approved" onclick="filterRegs(this)">Approved <span style="color:#94a3b8;font-weight:400">(194)</span></button>
+            <button class="filter-tab"        data-filter="rejected" onclick="filterRegs(this)">Rejected <span style="color:#94a3b8;font-weight:400">(15)</span></button>
+          </div>
+          <input class="search-input" type="text" placeholder="Search name or email…" oninput="searchRegs(this.value)" />
+        </div>
+
+        <!-- Table -->
+        <table id="reg-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Registrant</th>
+              <th>Ticket Tier</th>
+              <th>Payment</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reg-tbody">
+          </tbody>
+        </table>
+
+        <div id="reg-empty" style="display:none;padding:40px;text-align:center;color:#94a3b8;font-size:13px">No registrations match this filter.</div>
+
+      </div>
+    </div><!-- /view-registrations -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+
+<script>
+// ── Sample data ──────────────────────────────────────────────────────────────
+const REGS = [
+  { id:1,  name:'Arif Hossain',     email:'arif@example.com',    tier:'General',      method:'bKash',         amount:'৳1,500', date:'12 May 2026', status:'pending'  },
+  { id:2,  name:'Sadia Rahman',     email:'sadia@example.com',   tier:'VIP',          method:'Nagad',         amount:'৳6,000', date:'12 May 2026', status:'approved' },
+  { id:3,  name:'Karim Uddin',      email:'karim@example.com',   tier:'Professional', method:'Bank Transfer',  amount:'৳3,000', date:'11 May 2026', status:'approved' },
+  { id:4,  name:'Nusrat Jahan',     email:'nusrat@example.com',  tier:'General',      method:'bKash',         amount:'৳1,500', date:'11 May 2026', status:'rejected' },
+  { id:5,  name:'Tanvir Ahmed',     email:'tanvir@example.com',  tier:'VIP',          method:'Nagad',         amount:'৳6,000', date:'10 May 2026', status:'pending'  },
+  { id:6,  name:'Fariha Islam',     email:'fariha@example.com',  tier:'General',      method:'Rocket',        amount:'৳1,500', date:'10 May 2026', status:'approved' },
+  { id:7,  name:'Rahim Chowdhury',  email:'rahim@example.com',   tier:'Professional', method:'bKash',         amount:'৳3,000', date:'09 May 2026', status:'pending'  },
+  { id:8,  name:'Mehrin Akter',     email:'mehrin@example.com',  tier:'General',      method:'Bank Transfer',  amount:'৳1,500', date:'09 May 2026', status:'approved' },
+  { id:9,  name:'Zahid Hasan',      email:'zahid@example.com',   tier:'VIP',          method:'bKash',         amount:'৳6,000', date:'08 May 2026', status:'approved' },
+  { id:10, name:'Poly Begum',       email:'poly@example.com',    tier:'General',      method:'Nagad',         amount:'৳1,500', date:'08 May 2026', status:'rejected' },
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+const statusBadge = {
+  pending:  '<span class="badge badge-yellow">Pending</span>',
+  approved: '<span class="badge badge-green">Approved</span>',
+  rejected: '<span class="badge badge-red">Rejected</span>',
+};
+
+
+function renderTable() {
+  const tbody = document.getElementById('reg-tbody');
+  const empty = document.getElementById('reg-empty');
+  const rows = REGS.filter(r => {
+    const matchFilter = currentFilter === 'all' || r.status === currentFilter;
+    const matchSearch = !currentSearch ||
+      r.name.toLowerCase().includes(currentSearch) ||
+      r.email.toLowerCase().includes(currentSearch);
+    return matchFilter && matchSearch;
+  });
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="color:#94a3b8;font-size:12px">${i + 1}</td>
+        <td>
+          <div style="font-weight:600">${r.name}</div>
+          <div style="font-size:12px;color:#64748b">${r.email}</div>
+        </td>
+        <td>${r.tier}</td>
+        <td style="font-size:12.5px">${r.method}</td>
+        <td style="font-weight:600">${r.amount}</td>
+        <td style="font-size:12px;color:#64748b">${r.date}</td>
+        <td>${statusBadge[r.status]}</td>
+      </tr>`).join('');
+  }
+}
+
+// ── View switching ───────────────────────────────────────────────────────────
+function showStats() {
+  document.getElementById('view-stats').classList.add('active');
+  document.getElementById('view-registrations').classList.remove('active');
+  document.getElementById('breadcrumb-stats').style.fontWeight = '';
+  document.getElementById('breadcrumb-stats').style.color = '';
+  document.getElementById('breadcrumb-reg-sep').style.display = 'none';
+  document.getElementById('breadcrumb-reg').style.display = 'none';
+}
+
+function showRegistrations(filter) {
+  currentFilter = filter;
+  currentSearch = '';
+  document.querySelector('.search-input').value = '';
+
+  // sync filter tabs
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === filter);
+  });
+
+  renderTable();
+  document.getElementById('view-stats').classList.remove('active');
+  document.getElementById('view-registrations').classList.add('active');
+  document.getElementById('breadcrumb-stats').style.fontWeight = '500';
+  document.getElementById('breadcrumb-stats').style.color = '#2563eb';
+  document.getElementById('breadcrumb-reg-sep').style.display = '';
+  document.getElementById('breadcrumb-reg').style.display = '';
+}
+
+// ── Filters ──────────────────────────────────────────────────────────────────
+function filterRegs(btn) {
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function searchRegs(val) {
+  currentSearch = val.toLowerCase();
+  renderTable();
+}
+
+
+// ── CSV stub ─────────────────────────────────────────────────────────────────
+function exportCSV() { alert('CSV export would download here.'); }
+
+// Init
+renderTable();
+</script>
+</body>
+</html>

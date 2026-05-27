@@ -1,0 +1,450 @@
+
+> mentopass-frontend@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.0 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.143:3000
+- Environments: .env.local
+✓ Ready in 823ms
+
+ GET / 200 in 1120ms (next.js: 394ms, application-code: 727ms)
+ GET /events 200 in 126ms (next.js: 54ms, application-code: 72ms)
+ GET /events/canton-fare-B6vbv8 200 in 2.2s (next.js: 1863ms, application-code: 288ms)
+ GET /events/canton-fare-B6vbv8 200 in 126ms (next.js: 43ms, application-code: 84ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 271ms (next.js: 42ms, application-code: 230ms)
+ GET /organizer/login 200 in 228ms (next.js: 78ms, proxy.ts: 111ms, application-code: 39ms)
+ GET / 200 in 250ms (next.js: 10ms, application-code: 240ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/" notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <script>
+                      <RootLayout>
+                        <html lang="en" className="h-full ant...">
+                          <body
+                            className="min-h-full flex flex-col"
+-                           data-new-gr-c-s-check-loaded="14.1295.0"
+-                           data-gr-ext-installed=""
+                          >
+                  ...
+ 
+ POST /api/auth/set-token 200 in 548ms (next.js: 516ms, application-code: 31ms)
+ GET /organizer/dashboard 200 in 1536ms (next.js: 1475ms, proxy.ts: 13ms, application-code: 48ms)
+ GET /admin/login 200 in 1322ms (next.js: 1081ms, proxy.ts: 8ms, application-code: 232ms)
+ POST /api/auth/set-token 200 in 18ms (next.js: 5ms, application-code: 13ms)
+ GET /admin/dashboard 200 in 953ms (next.js: 896ms, proxy.ts: 11ms, application-code: 45ms)
+ GET /admin/dashboard/commission 200 in 1045ms (next.js: 995ms, proxy.ts: 8ms, application-code: 43ms)
+ GET /api/auth/get-token?guard=admin 200 in 251ms (next.js: 238ms, application-code: 13ms)
+ GET /api/auth/get-token?guard=admin 200 in 19ms (next.js: 5ms, application-code: 14ms)
+ GET /admin/dashboard/organizers 200 in 878ms (next.js: 828ms, proxy.ts: 8ms, application-code: 42ms)
+ GET /api/auth/get-token?guard=admin 200 in 17ms (next.js: 7ms, application-code: 11ms)
+ GET /api/auth/get-token?guard=admin 200 in 10ms (next.js: 3ms, application-code: 7ms)
+ GET /api/auth/get-token?guard=admin 200 in 10ms (next.js: 5ms, application-code: 5ms)
+ GET /api/auth/get-token?guard=admin 200 in 22ms (next.js: 4ms, application-code: 18ms)
+ GET /api/auth/get-token?guard=admin 200 in 23ms (next.js: 5ms, application-code: 18ms)
+ GET /api/auth/get-token?guard=admin 200 in 17ms (next.js: 5ms, application-code: 12ms)
+ GET /admin/dashboard/events 200 in 960ms (next.js: 906ms, proxy.ts: 5ms, application-code: 48ms)
+ GET /api/auth/get-token?guard=admin 200 in 14ms (next.js: 6ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 14ms (next.js: 4ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 14ms (next.js: 4ms, application-code: 9ms)
+ GET /organizer/dashboard/events 200 in 1010ms (next.js: 956ms, proxy.ts: 9ms, application-code: 44ms)
+ GET /api/auth/get-token?guard=organizer 200 in 23ms (next.js: 5ms, application-code: 18ms)
+ GET /api/auth/get-token?guard=organizer 200 in 15ms (next.js: 4ms, application-code: 11ms)
+ GET /api/v1/organizer/events 200 in 363ms (next.js: 199ms, application-code: 164ms)
+ GET /api/v1/organizer/events 200 in 92ms (next.js: 3ms, application-code: 89ms)
+ GET /organizer/dashboard/events/11 200 in 2.3s (next.js: 2.2s, proxy.ts: 5ms, application-code: 50ms)
+ GET /api/auth/get-token?guard=organizer 200 in 18ms (next.js: 5ms, application-code: 13ms)
+ GET /api/auth/get-token?guard=organizer 200 in 20ms (next.js: 11ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=organizer 200 in 13ms (next.js: 4ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=organizer 200 in 15ms (next.js: 6ms, application-code: 10ms)
+ GET /api/auth/get-token?guard=organizer 200 in 24ms (next.js: 3ms, application-code: 20ms)
+ GET /api/auth/get-token?guard=organizer 200 in 10ms (next.js: 3ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 12ms (next.js: 3ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 15ms (next.js: 4ms, application-code: 11ms)
+ GET /api/auth/get-token?guard=admin 200 in 18ms (next.js: 6ms, application-code: 12ms)
+ GET /api/auth/get-token?guard=admin 200 in 16ms (next.js: 5ms, application-code: 11ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 149ms (next.js: 33ms, application-code: 116ms)
+ GET /organizer/dashboard/events/11 200 in 376ms (next.js: 45ms, proxy.ts: 10ms, application-code: 321ms)
+ GET /api/auth/get-token?guard=organizer 200 in 23ms (next.js: 3ms, application-code: 19ms)
+ GET /api/auth/get-token?guard=organizer 200 in 13ms (next.js: 3ms, application-code: 10ms)
+ GET /api/auth/get-token?guard=organizer 200 in 7ms (next.js: 3ms, application-code: 4ms)
+ GET /api/auth/get-token?guard=organizer 200 in 20ms (next.js: 4ms, application-code: 16ms)
+ GET /api/auth/get-token?guard=organizer 200 in 12ms (next.js: 4ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 34ms (next.js: 6ms, application-code: 28ms)
+ GET /api/auth/get-token?guard=admin 200 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 11ms (next.js: 3ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 13ms (next.js: 4ms, application-code: 9ms)
+ GET /admin/dashboard/organizers 200 in 53ms (next.js: 7ms, proxy.ts: 8ms, application-code: 38ms)
+ GET /api/auth/get-token?guard=admin 200 in 16ms (next.js: 9ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 13ms (next.js: 5ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 18ms (next.js: 9ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 13ms (next.js: 2ms, application-code: 11ms)
+ GET /api/auth/get-token?guard=admin 200 in 13ms (next.js: 4ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 13ms (next.js: 5ms, application-code: 8ms)
+ GET /api/auth/get-token?guard=admin 200 in 12ms (next.js: 4ms, application-code: 9ms)
+ GET /organizer/dashboard/events/11 200 in 143ms (next.js: 44ms, proxy.ts: 7ms, application-code: 93ms)
+ GET /api/auth/get-token?guard=organizer 200 in 17ms (next.js: 6ms, application-code: 11ms)
+ GET /api/auth/get-token?guard=organizer 200 in 14ms (next.js: 4ms, application-code: 10ms)
+ GET /api/auth/get-token?guard=organizer 200 in 9ms (next.js: 3ms, application-code: 6ms)
+ GET /organizer/dashboard/payouts 200 in 1216ms (next.js: 1164ms, proxy.ts: 8ms, application-code: 44ms)
+ GET /api/auth/get-token?guard=organizer 200 in 14ms (next.js: 4ms, application-code: 10ms)
+ GET /api/auth/get-token?guard=organizer 200 in 12ms (next.js: 4ms, application-code: 8ms)
+ GET /organizer/dashboard/events 200 in 52ms (next.js: 9ms, proxy.ts: 8ms, application-code: 36ms)
+ GET /api/auth/get-token?guard=organizer 200 in 25ms (next.js: 6ms, application-code: 19ms)
+ GET /api/auth/get-token?guard=organizer 200 in 14ms (next.js: 4ms, application-code: 10ms)
+ GET /api/v1/organizer/events 200 in 115ms (next.js: 4ms, application-code: 111ms)
+ GET /api/v1/organizer/events 200 in 90ms (next.js: 2ms, application-code: 87ms)
+ GET /organizer/dashboard/events/11 200 in 90ms (next.js: 37ms, proxy.ts: 8ms, application-code: 45ms)
+ GET /api/auth/get-token?guard=organizer 200 in 12ms (next.js: 6ms, application-code: 6ms)
+ GET /api/auth/get-token?guard=organizer 200 in 9ms (next.js: 3ms, application-code: 6ms)
+ GET /api/auth/get-token?guard=organizer 200 in 9ms (next.js: 3ms, application-code: 7ms)
+ GET /api/auth/get-token?guard=organizer 200 in 10ms (next.js: 5ms, application-code: 6ms)
+ GET /api/auth/get-token?guard=organizer 200 in 14ms (next.js: 3ms, application-code: 11ms)
+ GET /api/auth/get-token?guard=organizer 200 in 9ms (next.js: 2ms, application-code: 7ms)
+ GET /api/auth/get-token?guard=admin 200 in 20ms (next.js: 5ms, application-code: 15ms)
+ GET /api/auth/get-token?guard=admin 200 in 15ms (next.js: 6ms, application-code: 9ms)
+ GET /api/auth/get-token?guard=admin 200 in 33ms (next.js: 6ms, application-code: 27ms)
+ GET /organizer/dashboard/events/11 200 in 160ms (next.js: 48ms, proxy.ts: 6ms, application-code: 106ms)
+ GET /api/auth/get-token?guard=organizer 200 in 19ms (next.js: 3ms, application-code: 16ms)
+ GET /api/auth/get-token?guard=organizer 200 in 14ms (next.js: 7ms, application-code: 7ms)
+ GET /api/auth/get-token?guard=organizer 200 in 7ms (next.js: 3ms, application-code: 4ms)
+ GET /organizer/dashboard/events 200 in 42ms (next.js: 5ms, proxy.ts: 6ms, application-code: 31ms)
+ GET /api/auth/get-token?guard=organizer 200 in 31ms (next.js: 7ms, application-code: 24ms)
+ GET /api/auth/get-token?guard=organizer 200 in 15ms (next.js: 4ms, application-code: 10ms)
+ GET /api/v1/organizer/events 200 in 342ms (next.js: 7ms, application-code: 335ms)
+ GET /api/v1/organizer/events 200 in 237ms (next.js: 4ms, application-code: 233ms)
+✓ Compiled in 576ms
+✓ Compiled in 200ms
+✓ Compiled in 365ms
+ GET /organizer/dashboard/events 200 in 590ms (next.js: 157ms, proxy.ts: 94ms, application-code: 339ms)
+ GET /admin/dashboard/organizers 200 in 589ms (next.js: 251ms, proxy.ts: 95ms, application-code: 243ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 204ms (next.js: 62ms, application-code: 142ms)
+ GET /organizer/dashboard/events 200 in 238ms (next.js: 10ms, proxy.ts: 12ms, application-code: 217ms)
+ GET /admin/dashboard/organizers 200 in 238ms (next.js: 65ms, proxy.ts: 12ms, application-code: 161ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 114ms (next.js: 6ms, application-code: 108ms)
+ GET /organizer/login 200 in 495ms (next.js: 37ms, proxy.ts: 9ms, application-code: 448ms)
+ GET /organizer/dashboard/events/11 200 in 286ms (next.js: 212ms, proxy.ts: 9ms, application-code: 65ms)
+ GET /api/auth/get-token?guard=organizer 200 in 94ms (next.js: 69ms, application-code: 25ms)
+ GET /api/auth/get-token?guard=organizer 200 in 13ms (next.js: 3ms, application-code: 10ms)
+ GET /api/auth/get-token?guard=organizer 200 in 31ms (next.js: 7ms, application-code: 24ms)
+ GET /api/auth/get-token?guard=organizer 200 in 17ms (next.js: 5ms, application-code: 12ms)
+ GET /api/auth/get-token?guard=organizer 200 in 25ms (next.js: 3ms, application-code: 22ms)
+ GET /api/auth/get-token?guard=organizer 200 in 16ms (next.js: 6ms, application-code: 10ms)
+ GET /organizer/dashboard/payouts 200 in 79ms (next.js: 25ms, proxy.ts: 7ms, application-code: 47ms)
+ GET /api/auth/get-token?guard=organizer 200 in 29ms (next.js: 6ms, application-code: 23ms)
+ GET /api/auth/get-token?guard=organizer 200 in 17ms (next.js: 5ms, application-code: 12ms)
+ GET /organizer/dashboard/events 200 in 48ms (next.js: 7ms, proxy.ts: 7ms, application-code: 35ms)
+ GET /api/auth/get-token?guard=organizer 200 in 26ms (next.js: 6ms, application-code: 19ms)
+ GET /api/auth/get-token?guard=organizer 200 in 20ms (next.js: 6ms, application-code: 14ms)
+ GET /api/v1/organizer/events 200 in 273ms (next.js: 82ms, application-code: 190ms)
+ GET /api/v1/organizer/events 200 in 134ms (next.js: 3ms, application-code: 131ms)
+ GET /events 200 in 105ms (next.js: 33ms, application-code: 72ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 135ms (next.js: 33ms, application-code: 102ms)
+ GET /api/auth/get-token?guard=admin 200 in 27ms (next.js: 5ms, application-code: 22ms)
+ GET /api/auth/get-token?guard=admin 200 in 11ms (next.js: 3ms, application-code: 8ms)
+✓ Compiled in 176ms
+✓ Compiled in 154ms
+✓ Compiled in 150ms
+✓ Compiled in 176ms
+✓ Compiled in 136ms
+✓ Compiled in 153ms
+✓ Compiled in 152ms
+✓ Compiled in 137ms
+✓ Compiled in 249ms
+ GET /organizer/dashboard/events 200 in 916ms (next.js: 250ms, proxy.ts: 136ms, application-code: 529ms)
+ GET /admin/dashboard/organizers 200 in 910ms (next.js: 370ms, proxy.ts: 132ms, application-code: 409ms)
+ GET /organizer/dashboard/events 200 in 112ms (next.js: 10ms, proxy.ts: 11ms, application-code: 91ms)
+ GET /admin/dashboard/organizers 200 in 111ms (next.js: 51ms, proxy.ts: 11ms, application-code: 49ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 872ms (next.js: 589ms, application-code: 283ms)
+ GET /organizer/dashboard/events 200 in 282ms (next.js: 13ms, proxy.ts: 15ms, application-code: 254ms)
+ GET /admin/dashboard/organizers 200 in 280ms (next.js: 60ms, proxy.ts: 15ms, application-code: 205ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 271ms (next.js: 29ms, application-code: 242ms)
+ GET /organizer/dashboard/events 200 in 114ms (next.js: 20ms, proxy.ts: 11ms, application-code: 84ms)
+ GET /admin/dashboard/organizers 200 in 110ms (next.js: 51ms, proxy.ts: 17ms, application-code: 43ms)
+ GET /organizer/dashboard/events 200 in 220ms (next.js: 11ms, proxy.ts: 10ms, application-code: 198ms)
+ GET /admin/dashboard/organizers 200 in 220ms (next.js: 49ms, proxy.ts: 12ms, application-code: 159ms)
+ GET /admin/dashboard/organizers 200 in 106ms (next.js: 51ms, proxy.ts: 10ms, application-code: 45ms)
+ GET /organizer/dashboard/events 200 in 111ms (next.js: 10ms, proxy.ts: 12ms, application-code: 89ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 236ms (next.js: 5ms, application-code: 231ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 190ms (next.js: 51ms, application-code: 139ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 99ms (next.js: 4ms, application-code: 95ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 104ms (next.js: 4ms, application-code: 100ms)
+✓ Compiled in 288ms
+ GET /admin/dashboard/organizers 200 in 603ms (next.js: 379ms, proxy.ts: 108ms, application-code: 117ms)
+ GET /organizer/dashboard/events 200 in 602ms (next.js: 443ms, proxy.ts: 109ms, application-code: 50ms)
+ GET /admin/dashboard/organizers 200 in 107ms (next.js: 9ms, proxy.ts: 10ms, application-code: 89ms)
+ GET /organizer/dashboard/events 200 in 106ms (next.js: 42ms, proxy.ts: 10ms, application-code: 53ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 634ms (next.js: 153ms, application-code: 481ms)
+ GET /organizer/dashboard/events 200 in 263ms (next.js: 55ms, proxy.ts: 12ms, application-code: 196ms)
+ GET /admin/dashboard/organizers 200 in 267ms (next.js: 10ms, proxy.ts: 12ms, application-code: 245ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 257ms (next.js: 34ms, application-code: 223ms)
+ GET /organizer/dashboard/events 200 in 101ms (next.js: 9ms, proxy.ts: 11ms, application-code: 80ms)
+ GET /admin/dashboard/organizers 200 in 99ms (next.js: 46ms, proxy.ts: 10ms, application-code: 43ms)
+ GET /organizer/dashboard/events 200 in 237ms (next.js: 12ms, proxy.ts: 10ms, application-code: 215ms)
+ GET /admin/dashboard/organizers 200 in 237ms (next.js: 56ms, proxy.ts: 11ms, application-code: 170ms)
+ GET /organizer/dashboard/events 200 in 104ms (next.js: 9ms, proxy.ts: 11ms, application-code: 84ms)
+ GET /admin/dashboard/organizers 200 in 103ms (next.js: 48ms, proxy.ts: 11ms, application-code: 44ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 245ms (next.js: 30ms, application-code: 215ms)
+ GET /admin/dashboard/organizers 200 in 231ms (next.js: 51ms, proxy.ts: 12ms, application-code: 169ms)
+ GET /organizer/dashboard/events 200 in 235ms (next.js: 13ms, proxy.ts: 12ms, application-code: 210ms)
+ GET /admin/dashboard/organizers 200 in 117ms (next.js: 9ms, proxy.ts: 12ms, application-code: 96ms)
+ GET /organizer/dashboard/events 200 in 115ms (next.js: 51ms, proxy.ts: 12ms, application-code: 52ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 253ms (next.js: 31ms, application-code: 222ms)
+ GET /admin/dashboard/organizers 200 in 249ms (next.js: 11ms, proxy.ts: 11ms, application-code: 227ms)
+ GET /organizer/dashboard/events 200 in 246ms (next.js: 56ms, proxy.ts: 9ms, application-code: 181ms)
+ GET /admin/dashboard/organizers 200 in 112ms (next.js: 11ms, proxy.ts: 12ms, application-code: 90ms)
+ GET /organizer/dashboard/events 200 in 111ms (next.js: 51ms, proxy.ts: 12ms, application-code: 49ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 260ms (next.js: 30ms, application-code: 230ms)
+ GET /admin/dashboard/organizers 200 in 229ms (next.js: 11ms, proxy.ts: 9ms, application-code: 209ms)
+ GET /organizer/dashboard/events 200 in 228ms (next.js: 54ms, proxy.ts: 9ms, application-code: 166ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 232ms (next.js: 29ms, application-code: 203ms)
+ GET /admin/dashboard/organizers 200 in 103ms (next.js: 10ms, proxy.ts: 11ms, application-code: 82ms)
+ GET /organizer/dashboard/events 200 in 99ms (next.js: 45ms, proxy.ts: 9ms, application-code: 45ms)
+ GET /organizer/dashboard/events 200 in 238ms (next.js: 54ms, proxy.ts: 10ms, application-code: 174ms)
+ GET /admin/dashboard/organizers 200 in 240ms (next.js: 10ms, proxy.ts: 9ms, application-code: 221ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 200ms (next.js: 30ms, application-code: 170ms)
+ GET /organizer/dashboard/events 200 in 212ms (next.js: 9ms, proxy.ts: 11ms, application-code: 192ms)
+ GET /admin/dashboard/organizers 200 in 212ms (next.js: 45ms, proxy.ts: 11ms, application-code: 156ms)
+ GET /admin/dashboard/organizers 200 in 93ms (next.js: 42ms, proxy.ts: 10ms, application-code: 41ms)
+ GET /organizer/dashboard/events 200 in 97ms (next.js: 10ms, proxy.ts: 10ms, application-code: 78ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 223ms (next.js: 6ms, application-code: 217ms)
+ GET /admin/dashboard/organizers 200 in 262ms (next.js: 12ms, proxy.ts: 10ms, application-code: 240ms)
+ GET /organizer/dashboard/events 200 in 261ms (next.js: 57ms, proxy.ts: 11ms, application-code: 193ms)
+ GET /admin/dashboard/organizers 200 in 126ms (next.js: 14ms, proxy.ts: 9ms, application-code: 103ms)
+ GET /organizer/dashboard/events 200 in 116ms (next.js: 17ms, proxy.ts: 53ms, application-code: 46ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 290ms (next.js: 31ms, application-code: 259ms)
+ GET /organizer/dashboard/events 200 in 273ms (next.js: 57ms, proxy.ts: 11ms, application-code: 205ms)
+ GET /admin/dashboard/organizers 200 in 276ms (next.js: 10ms, proxy.ts: 10ms, application-code: 255ms)
+ GET /organizer/dashboard/events 200 in 106ms (next.js: 9ms, proxy.ts: 10ms, application-code: 88ms)
+ GET /admin/dashboard/organizers 200 in 106ms (next.js: 49ms, proxy.ts: 10ms, application-code: 47ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 270ms (next.js: 34ms, application-code: 236ms)
+ GET /organizer/dashboard/events 200 in 241ms (next.js: 14ms, proxy.ts: 11ms, application-code: 216ms)
+ GET /admin/dashboard/organizers 200 in 241ms (next.js: 52ms, proxy.ts: 11ms, application-code: 178ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 293ms (next.js: 6ms, application-code: 287ms)
+ GET /organizer/dashboard/events 200 in 152ms (next.js: 15ms, proxy.ts: 14ms, application-code: 124ms)
+ GET /admin/dashboard/organizers 200 in 143ms (next.js: 8ms, proxy.ts: 58ms, application-code: 77ms)
+ GET /organizer/dashboard/events 200 in 264ms (next.js: 12ms, proxy.ts: 14ms, application-code: 238ms)
+ GET /admin/dashboard/organizers 200 in 259ms (next.js: 57ms, proxy.ts: 14ms, application-code: 188ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 223ms (next.js: 31ms, application-code: 192ms)
+ GET /organizer/dashboard/events 200 in 232ms (next.js: 9ms, proxy.ts: 12ms, application-code: 211ms)
+ GET /admin/dashboard/organizers 200 in 232ms (next.js: 53ms, proxy.ts: 12ms, application-code: 166ms)
+ GET /organizer/dashboard/events 200 in 128ms (next.js: 9ms, proxy.ts: 12ms, application-code: 106ms)
+ GET /admin/dashboard/organizers 200 in 128ms (next.js: 54ms, proxy.ts: 13ms, application-code: 61ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 261ms (next.js: 7ms, application-code: 254ms)
+ GET /organizer/dashboard/events 200 in 317ms (next.js: 19ms, proxy.ts: 23ms, application-code: 275ms)
+ GET /admin/dashboard/organizers 200 in 306ms (next.js: 70ms, proxy.ts: 18ms, application-code: 218ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 281ms (next.js: 56ms, application-code: 225ms)
+ GET /organizer/dashboard/events 200 in 106ms (next.js: 10ms, proxy.ts: 13ms, application-code: 83ms)
+ GET /admin/dashboard/organizers 200 in 105ms (next.js: 44ms, proxy.ts: 13ms, application-code: 48ms)
+ GET /organizer/dashboard/events 200 in 132ms (next.js: 11ms, proxy.ts: 12ms, application-code: 109ms)
+ GET /admin/dashboard/organizers 200 in 131ms (next.js: 59ms, proxy.ts: 12ms, application-code: 60ms)
+ GET /organizer/dashboard/events 200 in 222ms (next.js: 169ms, proxy.ts: 12ms, application-code: 42ms)
+ GET /admin/dashboard/organizers 200 in 222ms (next.js: 126ms, proxy.ts: 12ms, application-code: 84ms)
+ GET /organizer/dashboard/events 200 in 118ms (next.js: 12ms, proxy.ts: 12ms, application-code: 94ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 381ms (next.js: 74ms, application-code: 307ms)
+ GET /admin/dashboard/organizers 200 in 116ms (next.js: 51ms, proxy.ts: 10ms, application-code: 55ms)
+ GET /organizer/dashboard/events 200 in 216ms (next.js: 13ms, proxy.ts: 15ms, application-code: 188ms)
+ GET /admin/dashboard/organizers 200 in 215ms (next.js: 60ms, proxy.ts: 14ms, application-code: 141ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 175ms (next.js: 66ms, application-code: 109ms)
+ GET /organizer/dashboard/events 200 in 211ms (next.js: 10ms, proxy.ts: 10ms, application-code: 191ms)
+ GET /admin/dashboard/organizers 200 in 210ms (next.js: 54ms, proxy.ts: 9ms, application-code: 146ms)
+ GET /organizer/dashboard/events 200 in 113ms (next.js: 8ms, proxy.ts: 11ms, application-code: 94ms)
+ GET /admin/dashboard/organizers 200 in 113ms (next.js: 50ms, proxy.ts: 11ms, application-code: 52ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 234ms (next.js: 5ms, application-code: 229ms)
+ GET /organizer/dashboard/events 200 in 302ms (next.js: 13ms, proxy.ts: 12ms, application-code: 276ms)
+ GET /admin/dashboard/organizers 200 in 300ms (next.js: 71ms, proxy.ts: 12ms, application-code: 216ms)
+ GET /organizer/dashboard/events 200 in 126ms (next.js: 10ms, proxy.ts: 10ms, application-code: 105ms)
+ GET /admin/dashboard/organizers 200 in 125ms (next.js: 71ms, proxy.ts: 10ms, application-code: 43ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 305ms (next.js: 34ms, application-code: 271ms)
+ GET /organizer/dashboard/events 200 in 251ms (next.js: 11ms, proxy.ts: 9ms, application-code: 232ms)
+ GET /admin/dashboard/organizers 200 in 251ms (next.js: 49ms, proxy.ts: 9ms, application-code: 193ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 252ms (next.js: 39ms, application-code: 213ms)
+ GET /organizer/dashboard/events 200 in 100ms (next.js: 9ms, proxy.ts: 9ms, application-code: 82ms)
+ GET /admin/dashboard/organizers 200 in 99ms (next.js: 47ms, proxy.ts: 9ms, application-code: 44ms)
+ GET /organizer/dashboard/events 200 in 224ms (next.js: 9ms, proxy.ts: 10ms, application-code: 205ms)
+ GET /admin/dashboard/organizers 200 in 223ms (next.js: 49ms, proxy.ts: 10ms, application-code: 164ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 258ms (next.js: 27ms, application-code: 231ms)
+ GET /organizer/dashboard/events 200 in 112ms (next.js: 10ms, proxy.ts: 10ms, application-code: 92ms)
+ GET /admin/dashboard/organizers 200 in 111ms (next.js: 53ms, proxy.ts: 10ms, application-code: 49ms)
+ GET /organizer/dashboard/events 200 in 260ms (next.js: 13ms, proxy.ts: 11ms, application-code: 236ms)
+ GET /admin/dashboard/organizers 200 in 258ms (next.js: 53ms, proxy.ts: 13ms, application-code: 192ms)
+ GET /organizer/dashboard/events 200 in 109ms (next.js: 10ms, proxy.ts: 11ms, application-code: 88ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 270ms (next.js: 33ms, application-code: 237ms)
+ GET /admin/dashboard/organizers 200 in 110ms (next.js: 54ms, proxy.ts: 11ms, application-code: 46ms)
+ GET /organizer/dashboard/events 200 in 214ms (next.js: 13ms, proxy.ts: 10ms, application-code: 192ms)
+ GET /admin/dashboard/organizers 200 in 212ms (next.js: 56ms, proxy.ts: 9ms, application-code: 147ms)
+ GET /organizer/dashboard/events 200 in 136ms (next.js: 10ms, proxy.ts: 10ms, application-code: 116ms)
+ GET /admin/dashboard/organizers 200 in 135ms (next.js: 57ms, proxy.ts: 10ms, application-code: 68ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 258ms (next.js: 5ms, application-code: 253ms)
+ GET /organizer/dashboard/events 200 in 246ms (next.js: 13ms, proxy.ts: 12ms, application-code: 221ms)
+ GET /admin/dashboard/organizers 200 in 245ms (next.js: 57ms, proxy.ts: 12ms, application-code: 176ms)
+ GET /organizer/dashboard/events 200 in 108ms (next.js: 9ms, proxy.ts: 10ms, application-code: 89ms)
+ GET /admin/dashboard/organizers 200 in 106ms (next.js: 50ms, proxy.ts: 9ms, application-code: 46ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 257ms (next.js: 34ms, application-code: 223ms)
+ GET /organizer/dashboard/events 200 in 241ms (next.js: 10ms, proxy.ts: 10ms, application-code: 221ms)
+ GET /admin/dashboard/organizers 200 in 240ms (next.js: 53ms, proxy.ts: 10ms, application-code: 177ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 264ms (next.js: 28ms, application-code: 235ms)
+ GET /organizer/dashboard/events 200 in 143ms (next.js: 9ms, proxy.ts: 12ms, application-code: 122ms)
+ GET /admin/dashboard/organizers 200 in 143ms (next.js: 53ms, proxy.ts: 12ms, application-code: 78ms)
+ GET /organizer/dashboard/events 200 in 227ms (next.js: 131ms, proxy.ts: 17ms, application-code: 79ms)
+ GET /admin/dashboard/organizers 200 in 224ms (next.js: 47ms, proxy.ts: 135ms, application-code: 42ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 237ms (next.js: 10ms, application-code: 227ms)
+ GET /organizer/dashboard/events 200 in 232ms (next.js: 8ms, proxy.ts: 12ms, application-code: 211ms)
+ GET /admin/dashboard/organizers 200 in 231ms (next.js: 52ms, proxy.ts: 12ms, application-code: 167ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 190ms (next.js: 27ms, application-code: 163ms)
+ GET /organizer/dashboard/events 200 in 222ms (next.js: 9ms, proxy.ts: 10ms, application-code: 203ms)
+ GET /admin/dashboard/organizers 200 in 222ms (next.js: 50ms, proxy.ts: 10ms, application-code: 162ms)
+ GET /organizer/dashboard/events 200 in 142ms (next.js: 11ms, proxy.ts: 34ms, application-code: 98ms)
+ GET /admin/dashboard/organizers 200 in 141ms (next.js: 63ms, proxy.ts: 34ms, application-code: 44ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 271ms (next.js: 6ms, application-code: 265ms)
+ GET /organizer/dashboard/events 200 in 237ms (next.js: 10ms, proxy.ts: 10ms, application-code: 217ms)
+ GET /admin/dashboard/organizers 200 in 236ms (next.js: 53ms, proxy.ts: 10ms, application-code: 173ms)
+ GET /organizer/dashboard/events 200 in 136ms (next.js: 12ms, proxy.ts: 8ms, application-code: 115ms)
+ GET /admin/dashboard/organizers 200 in 129ms (next.js: 67ms, proxy.ts: 8ms, application-code: 54ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 275ms (next.js: 31ms, application-code: 244ms)
+ GET /organizer/dashboard/events 200 in 247ms (next.js: 11ms, proxy.ts: 9ms, application-code: 227ms)
+ GET /admin/dashboard/organizers 200 in 247ms (next.js: 52ms, proxy.ts: 9ms, application-code: 185ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 204ms (next.js: 29ms, application-code: 176ms)
+ GET /organizer/dashboard/events 200 in 237ms (next.js: 9ms, proxy.ts: 10ms, application-code: 218ms)
+ GET /admin/dashboard/organizers 200 in 237ms (next.js: 51ms, proxy.ts: 10ms, application-code: 176ms)
+ GET /organizer/dashboard/events 200 in 107ms (next.js: 8ms, proxy.ts: 14ms, application-code: 84ms)
+ GET /admin/dashboard/organizers 200 in 107ms (next.js: 49ms, proxy.ts: 15ms, application-code: 43ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 232ms (next.js: 6ms, application-code: 227ms)
+ GET /organizer/dashboard/events 200 in 246ms (next.js: 11ms, proxy.ts: 9ms, application-code: 225ms)
+ GET /admin/dashboard/organizers 200 in 245ms (next.js: 57ms, proxy.ts: 9ms, application-code: 178ms)
+ GET /organizer/dashboard/events 200 in 108ms (next.js: 9ms, proxy.ts: 9ms, application-code: 89ms)
+ GET /admin/dashboard/organizers 200 in 107ms (next.js: 52ms, proxy.ts: 9ms, application-code: 46ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 247ms (next.js: 35ms, application-code: 211ms)
+ GET /admin/dashboard/organizers 200 in 252ms (next.js: 53ms, proxy.ts: 10ms, application-code: 189ms)
+ GET /organizer/dashboard/events 200 in 255ms (next.js: 10ms, proxy.ts: 9ms, application-code: 236ms)
+ GET /admin/dashboard/organizers 200 in 111ms (next.js: 8ms, proxy.ts: 10ms, application-code: 93ms)
+ GET /organizer/dashboard/events 200 in 110ms (next.js: 55ms, proxy.ts: 10ms, application-code: 46ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 269ms (next.js: 27ms, application-code: 242ms)
+ GET /organizer/dashboard/events 200 in 237ms (next.js: 55ms, proxy.ts: 9ms, application-code: 172ms)
+ GET /admin/dashboard/organizers 200 in 239ms (next.js: 10ms, proxy.ts: 9ms, application-code: 220ms)
+ GET /organizer/dashboard/events 200 in 106ms (next.js: 8ms, proxy.ts: 10ms, application-code: 88ms)
+ GET /admin/dashboard/organizers 200 in 106ms (next.js: 50ms, proxy.ts: 10ms, application-code: 45ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 249ms (next.js: 28ms, application-code: 221ms)
+ GET /organizer/dashboard/events 200 in 228ms (next.js: 11ms, proxy.ts: 10ms, application-code: 207ms)
+ GET /admin/dashboard/organizers 200 in 223ms (next.js: 47ms, proxy.ts: 10ms, application-code: 166ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 160ms (next.js: 27ms, application-code: 133ms)
+ GET /organizer/dashboard/events 200 in 227ms (next.js: 11ms, proxy.ts: 25ms, application-code: 191ms)
+ GET /admin/dashboard/organizers 200 in 226ms (next.js: 55ms, proxy.ts: 26ms, application-code: 145ms)
+ GET /organizer/dashboard/events 200 in 107ms (next.js: 9ms, proxy.ts: 11ms, application-code: 87ms)
+ GET /admin/dashboard/organizers 200 in 107ms (next.js: 48ms, proxy.ts: 11ms, application-code: 48ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 223ms (next.js: 4ms, application-code: 219ms)
+ GET /organizer/dashboard/events 200 in 261ms (next.js: 13ms, proxy.ts: 13ms, application-code: 235ms)
+ GET /admin/dashboard/organizers 200 in 260ms (next.js: 70ms, proxy.ts: 13ms, application-code: 177ms)
+ GET /organizer/dashboard/events 200 in 125ms (next.js: 10ms, proxy.ts: 11ms, application-code: 104ms)
+ GET /admin/dashboard/organizers 200 in 125ms (next.js: 60ms, proxy.ts: 11ms, application-code: 54ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 271ms (next.js: 30ms, application-code: 241ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 141ms (next.js: 7ms, application-code: 134ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 178ms (next.js: 30ms, application-code: 148ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 111ms (next.js: 5ms, application-code: 106ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 142ms (next.js: 34ms, application-code: 108ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 110ms (next.js: 4ms, application-code: 106ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 114ms (next.js: 5ms, application-code: 109ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 178ms (next.js: 35ms, application-code: 143ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 124ms (next.js: 6ms, application-code: 118ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 111ms (next.js: 4ms, application-code: 107ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 127ms (next.js: 28ms, application-code: 99ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 113ms (next.js: 4ms, application-code: 109ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 115ms (next.js: 5ms, application-code: 110ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 147ms (next.js: 30ms, application-code: 116ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 106ms (next.js: 5ms, application-code: 101ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 105ms (next.js: 5ms, application-code: 100ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 120ms (next.js: 25ms, application-code: 94ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 107ms (next.js: 4ms, application-code: 102ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 107ms (next.js: 5ms, application-code: 102ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 133ms (next.js: 29ms, application-code: 104ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 97ms (next.js: 4ms, application-code: 93ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 104ms (next.js: 4ms, application-code: 100ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 155ms (next.js: 31ms, application-code: 124ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 117ms (next.js: 8ms, application-code: 109ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 113ms (next.js: 5ms, application-code: 109ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 126ms (next.js: 6ms, application-code: 120ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 221ms (next.js: 34ms, application-code: 187ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 119ms (next.js: 4ms, application-code: 115ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 105ms (next.js: 5ms, application-code: 100ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 135ms (next.js: 41ms, application-code: 94ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 112ms (next.js: 4ms, application-code: 107ms)
+✓ Compiled in 351ms
+ GET /admin/dashboard/organizers 200 in 757ms (next.js: 573ms, proxy.ts: 110ms, application-code: 74ms)
+ GET /organizer/dashboard/events 200 in 763ms (next.js: 474ms, proxy.ts: 109ms, application-code: 181ms)
+ GET /admin/dashboard/organizers 200 in 155ms (next.js: 19ms, proxy.ts: 24ms, application-code: 112ms)
+ GET /organizer/dashboard/events 200 in 134ms (next.js: 10ms, proxy.ts: 71ms, application-code: 53ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 830ms (next.js: 140ms, application-code: 690ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 176ms (next.js: 60ms, application-code: 116ms)
+ GET /events/futuretech-summit-2026-ZUEfU9 200 in 651ms (next.js: 30ms, application-code: 620ms)
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:null, ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/events/fu..." notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <SegmentViewNode type="layout" pagePath="layout.tsx">
+                      <SegmentTrieNode>
+                      <link>
+                      <script>
+                      <script>
+                      <RootLayout>
+                        <html lang="en" className="h-full ant...">
+                          <body
+                            className="min-h-full flex flex-col"
+-                           data-new-gr-c-s-check-loaded="14.1295.0"
+-                           data-gr-ext-installed=""
+                          >
+                  ...
+ 
+ GET /organizer/preview/11 200 in 1775ms (next.js: 1601ms, proxy.ts: 14ms, application-code: 160ms)
+ GET /api/auth/get-token?guard=organizer 200 in 74ms (next.js: 56ms, application-code: 18ms)
+[browser] <Footer> is an async Client Component. Only Server Components can be async at the moment. This error is often caused by accidentally adding `'use client'` to a module that was originally written for the server. 
+ GET /organizer/preview/8 200 in 133ms (next.js: 42ms, proxy.ts: 8ms, application-code: 83ms)
+ GET /api/auth/get-token?guard=organizer 200 in 19ms (next.js: 4ms, application-code: 14ms)
+[browser] <Footer> is an async Client Component. Only Server Components can be async at the moment. This error is often caused by accidentally adding `'use client'` to a module that was originally written for the server. 
+ GET /organizer/preview/11 200 in 151ms (next.js: 45ms, proxy.ts: 9ms, application-code: 98ms)
+ GET /api/auth/get-token?guard=organizer 200 in 11ms (next.js: 3ms, application-code: 7ms)
+[browser] <Footer> is an async Client Component. Only Server Components can be async at the moment. This error is often caused by accidentally adding `'use client'` to a module that was originally written for the server. 
+[?25h

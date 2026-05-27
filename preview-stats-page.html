@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Event Stats Page — Design Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; padding: 32px 24px; color: #0f172a; }
+  .page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Header */
+  .header { display: flex; align-items: flex-start; gap: 10px; }
+  .back-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475569; flex-shrink: 0; margin-top: 2px; }
+  .header-info { flex: 1; }
+  .header-info h1 { font-size: 19px; font-weight: 700; color: #0f172a; }
+  .header-info p { font-size: 13px; color: #64748b; margin-top: 3px; }
+  .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px; border: 1px solid; margin-left: 8px; vertical-align: middle; }
+  .badge.approved { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+
+  /* Stat cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+  .stat-icon { width: 40px; height: 40px; border-radius: 10px; background: #eff6ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stat-icon.green { background: #f0fdf4; }
+  .stat-icon.orange { background: #fff7ed; }
+  .stat-label { font-size: 11px; color: #64748b; }
+  .stat-value { font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 1px; }
+  .stat-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+
+  /* Card */
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  .card-header { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+  .card-header-title { font-size: 13px; font-weight: 600; color: #0f172a; }
+
+  /* Ticket tiers */
+  .tier-row { padding: 12px 16px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid #f8fafc; }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+  .tier-meta { font-size: 11px; color: #64748b; margin-top: 3px; line-height: 1.6; }
+  .tier-right { text-align: right; }
+  .tier-price { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .tier-revenue { font-size: 11px; color: #16a34a; margin-top: 3px; font-weight: 500; }
+
+  /* Registration section */
+  .section-label { font-size: 13px; font-weight: 600; color: #0f172a; }
+  .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid #e2e8f0; }
+  .tab { padding: 8px 16px; font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; white-space: nowrap; }
+  .tab.active { border-bottom-color: #2563eb; color: #2563eb; }
+  .tab-count { font-size: 11px; color: #94a3b8; margin-left: 4px; }
+  .export-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 8px; background: #16a34a; color: #fff; border: none; cursor: pointer; white-space: nowrap; }
+  .export-btn:hover { background: #15803d; }
+
+  /* Registration cards */
+  .reg-list { display: flex; flex-direction: column; gap: 10px; }
+  .reg-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+  .reg-inner { display: flex; gap: 14px; }
+  .reg-info { flex: 1; min-width: 0; }
+  .reg-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+  .reg-badge { display: inline-flex; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; border: 1px solid; margin-left: 6px; vertical-align: middle; }
+  .reg-badge.approved { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .reg-badge.pending { background: #fefce8; color: #a16207; border-color: #fde68a; }
+  .reg-meta { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.7; }
+  .reg-payment { flex-shrink: 0; background: #f8fafc; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #64748b; min-width: 180px; line-height: 1.7; }
+  .reg-payment strong { display: block; font-size: 12px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+  .reg-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .btn-approve { background: #16a34a; color: #fff; border: none; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .btn-reject { background: #fff; color: #dc2626; border: 1px solid #fca5a5; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+  svg { display: inline-block; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="header-info">
+      <h1>
+        FutureTech Summit 2026
+        <span class="badge approved">Approved</span>
+      </h1>
+      <p>1 July 2026 · Bangladesh-China Friendship Conference Center (BCFCC)</p>
+    </div>
+  </div>
+
+  <!-- Stat cards — 3 cards -->
+  <div class="stat-grid">
+    <!-- Total Registered -->
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div>
+        <p class="stat-label">Total Registered</p>
+        <p class="stat-value">11</p>
+        <p class="stat-sub">approved + confirmed</p>
+      </div>
+    </div>
+    <!-- Gross Revenue -->
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 000 4h4a2 2 0 010 4H8"/><path d="M12 18v2m0-16v2"/></svg>
+      </div>
+      <div>
+        <p class="stat-label">Gross Revenue</p>
+        <p class="stat-value">৳3,300</p>
+        <p class="stat-sub">total payments received</p>
+      </div>
+    </div>
+    <!-- Payable to MentoPass -->
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </div>
+      <div>
+        <p class="stat-label">Payable to MentoPass</p>
+        <p class="stat-value">৳165</p>
+        <p class="stat-sub">5% commission</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Tiers -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">Ticket Tiers</span>
+    </div>
+    <div class="tier-row">
+      <div>
+        <p class="tier-name">Early Bird</p>
+        <p class="tier-meta">8 sold · 292 remaining</p>
+      </div>
+      <div class="tier-right">
+        <p class="tier-price">৳100</p>
+        <p class="tier-revenue">৳800 received</p>
+      </div>
+    </div>
+    <div class="tier-row">
+      <div>
+        <p class="tier-name">Regular</p>
+        <p class="tier-meta">3 sold · 497 remaining</p>
+      </div>
+      <div class="tier-right">
+        <p class="tier-price">৳300</p>
+        <p class="tier-revenue">৳900 received</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registrations (inline, no separate page button) -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-title">Registrations</span>
+      <button class="export-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Excel
+      </button>
+    </div>
+
+    <!-- Filter tabs — no Confirmed -->
+    <div style="padding: 0 0 0 0; border-bottom: 1px solid #e2e8f0;">
+      <div class="tabs" style="border-bottom: none; padding: 0 8px;">
+        <div class="tab active">All <span class="tab-count">(11)</span></div>
+        <div class="tab">Pending <span class="tab-count">(0)</span></div>
+        <div class="tab">Approved <span class="tab-count">(11)</span></div>
+        <div class="tab">Rejected <span class="tab-count">(0)</span></div>
+      </div>
+    </div>
+
+    <!-- Registration list (showing 2 samples) -->
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+
+      <div class="reg-card">
+        <div class="reg-inner">
+          <div class="reg-info">
+            <span class="reg-name">Kamal Uddin</span>
+            <span class="reg-badge approved">Approved</span>
+            <p class="reg-meta">
+              kamal.uddin@grameenphone.com · 01711-001122<br>
+              Product Manager, Grameenphone<br>
+              Tier: <strong style="color:#0f172a">Regular</strong><br>
+              17 May 2026, 07:03
+            </p>
+          </div>
+          <div class="reg-payment">
+            <strong>Payment Proof</strong>
+            Method: Bank Transfer<br>
+            TXN: REF-ISLAMI-20260514<br>
+            Bank: Islami Bank<br>
+            Amount: ৳300<br>
+            Date: 14/05/2026
+          </div>
+        </div>
+      </div>
+
+      <div class="reg-card">
+        <div class="reg-inner">
+          <div class="reg-info">
+            <span class="reg-name">Rafiqul Islam</span>
+            <span class="reg-badge approved">Approved</span>
+            <p class="reg-meta">
+              rafiqul.islam@gmail.com · 01711-223344<br>
+              Assistant Professor, Dhaka University<br>
+              Tier: <strong style="color:#0f172a">Early Bird</strong><br>
+              17 May 2026, 07:03
+            </p>
+          </div>
+          <div class="reg-payment">
+            <strong>Payment Proof</strong>
+            Method: bKash<br>
+            TXN: TXN8A72B1C3<br>
+            From: 01711-223344<br>
+            Amount: ৳100<br>
+            Date: 10/05/2026
+          </div>
+        </div>
+      </div>
+
+      <!-- A pending one to show approve/reject buttons -->
+      <div class="reg-card">
+        <div class="reg-inner">
+          <div class="reg-info">
+            <span class="reg-name">Tanvir Ahmed</span>
+            <span class="reg-badge pending">Pending</span>
+            <p class="reg-meta">
+              tanvir@yahoo.com · 01912-445566<br>
+              Software Engineer, Robi Axiata<br>
+              Tier: <strong style="color:#0f172a">Early Bird</strong><br>
+              18 May 2026, 09:14
+            </p>
+          </div>
+          <div class="reg-payment">
+            <strong>Payment Proof</strong>
+            Method: Rocket<br>
+            TXN: RKT5523XY9<br>
+            From: 01912-445566<br>
+            Amount: ৳100<br>
+            Date: 17/05/2026
+          </div>
+          <div class="reg-actions">
+            <button class="btn-approve">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Approve
+            </button>
+            <button class="btn-reject">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

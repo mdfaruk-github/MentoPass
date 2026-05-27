@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Event Card — Action Design Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; padding: 40px 24px; color: #0f172a; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin-bottom: 12px; }
+  .section { margin-bottom: 48px; }
+  .label { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-bottom: 14px; }
+  .label.current { background: #fef9c3; color: #854d0e; }
+  .label.a { background: #dbeafe; color: #1e40af; }
+  .label.b { background: #dcfce7; color: #166534; }
+
+  /* Card base */
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; max-width: 780px; }
+  .card-inner { display: flex; gap: 16px; padding: 16px; }
+  .thumb { width: 80px; height: 64px; border-radius: 8px; background: #fce7f3; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .info { flex: 1; min-width: 0; }
+  .row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .title { font-size: 15px; font-weight: 600; color: #0f172a; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; border: 1px solid; }
+  .badge.pending { background: #fefce8; color: #a16207; border-color: #fde68a; }
+  .meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #64748b; }
+  .meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* CURRENT */
+  .actions-current { margin-top: 10px; display: flex; align-items: center; gap: 12px; }
+  .actions-current a { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #94a3b8; text-decoration: none; }
+
+  /* OPTION A — right rail */
+  .card-a .card-inner { align-items: stretch; }
+  .right-rail { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; padding-left: 16px; border-left: 1px solid #f1f5f9; flex-shrink: 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 7px; cursor: pointer; text-decoration: none; white-space: nowrap; border: 1px solid transparent; transition: background .15s, border-color .15s; }
+  .btn-ghost { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+  .btn-ghost:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* OPTION B — bottom bar */
+  .action-bar { border-top: 1px solid #f1f5f9; margin: 12px -16px -16px; padding: 10px 16px; display: flex; align-items: center; gap: 8px; background: #fafafa; }
+  .btn-pill-ghost { background: #475569; border: 1px solid #475569; color: #fff; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+  .btn-pill-ghost:hover { background: #334155; border-color: #334155; }
+  .btn-pill-primary { background: #2563eb; color: #fff; font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; border: 1px solid transparent; }
+  .btn-pill-primary:hover { background: #1d4ed8; }
+
+  svg { display: inline-block; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- CURRENT -->
+<div class="section">
+  <div class="label current">Current (problem)</div>
+  <div class="card">
+    <div class="card-inner">
+      <div class="thumb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1a0c4" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="info">
+        <div class="row-top">
+          <span class="title">Coaching Week</span>
+          <span class="badge pending">Pending Review</span>
+        </div>
+        <div class="meta">
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            1 Jul 2026 · 11:00:00 – 17:00:00
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ICCB
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Conference
+          </span>
+        </div>
+        <div class="actions-current">
+          <a href="#">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Stats
+          </a>
+          <a href="#">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION A -->
+<div class="section">
+  <div class="label a">Option A — Right Rail (Recommended)</div>
+  <div class="card card-a">
+    <div class="card-inner">
+      <div class="thumb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1a0c4" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="info">
+        <div class="row-top">
+          <span class="title">Coaching Week</span>
+          <span class="badge pending">Pending Review</span>
+        </div>
+        <div class="meta">
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            1 Jul 2026 · 11:00:00 – 17:00:00
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ICCB
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Conference
+          </span>
+        </div>
+      </div>
+      <!-- Right rail -->
+      <div class="right-rail">
+        <a href="#" class="btn btn-ghost">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Stats
+        </a>
+        <a href="#" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Event
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION B -->
+<div class="section">
+  <div class="label b">Option B — Bottom Bar</div>
+  <div class="card">
+    <div class="card-inner">
+      <div class="thumb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d1a0c4" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="info">
+        <div class="row-top">
+          <span class="title">Coaching Week</span>
+          <span class="badge pending">Pending Review</span>
+        </div>
+        <div class="meta">
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            1 Jul 2026 · 11:00:00 – 17:00:00
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ICCB
+          </span>
+          <span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Conference
+          </span>
+        </div>
+        <div class="action-bar">
+          <a href="#" class="btn-pill-ghost">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Stats
+          </a>
+          <a href="#" class="btn-pill-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit Event
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
